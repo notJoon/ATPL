@@ -1,5 +1,8 @@
 # Render text lines to an SVG of glyph outlines, so UCSUR glyphs show without the font.
-# usage: python svg.py FONT OUT.svg LINE...   (needs: pip install fonttools)
+# usage: uv run svg.py FONT OUT.svg LINE...
+# /// script
+# dependencies = ["fonttools"]
+# ///
 import sys
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen

@@ -1,0 +1,14 @@
+[tools]
+uv = "0.14.0"
+
+[tasks.setup]
+description = "Install Dyalog APL and the Fairfax font with sitelen pona glyphs"
+run = "brew install --cask dyalog font-fairfax"
+
+[tasks.test]
+description = "Run tests.json against src/atpl.apln"
+run = "./test.apls"
+
+[tasks.svg]
+description = "Render glyph lines to SVG: mise run svg OUT.svg LINE..."
+run = "uv run tools/svg.py ~/Library/Fonts/FairfaxPona.ttf"
