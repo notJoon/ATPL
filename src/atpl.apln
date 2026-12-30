@@ -1,5 +1,45 @@
 :Namespace atpl
-    Run←{⎕SIGNAL 16}	⍝ result of code ⍵.
-                        ⍝ Errors: ⎕SIGNAL⊂('EN' n)('Message'(⍕line)),
-			            ⍝ n: 2 syntax, 6 name, 5 length, 11 domain, 3 index.
+    ⍝ sitelen pona words in UCSUR order from U+F1900. The last four are ni and sewi variants.
+    Words←' '(≠⊆⊢)'a akesi ala alasa ale anpa ante anu awen e en esun ijo ike ilo insa'
+    Words,←' '(≠⊆⊢)'jaki jan jelo jo kala kalama kama kasi ken kepeken kili kiwen ko'
+    Words,←' '(≠⊆⊢)'kon kule kulupu kute la lape laso lawa len lete li lili linja lipu'
+    Words,←' '(≠⊆⊢)'loje lon luka lukin lupa ma mama mani meli mi mije moku moli monsi'
+    Words,←' '(≠⊆⊢)'mu mun musi mute nanpa nasa nasin nena ni nimi noka o olin ona open'
+    Words,←' '(≠⊆⊢)'pakala pali palisa pan pana pi pilin pimeja pini pipi poka poki pona'
+    Words,←' '(≠⊆⊢)'pu sama seli selo seme sewi sijelo sike sin sina sinpin sitelen sona'
+    Words,←' '(≠⊆⊢)'soweli suli suno supa suwi tan taso tawa telo tenpo toki tomo tu unpa'
+    Words,←' '(≠⊆⊢)'uta utala walo wan waso wawa weka wile namako kin oko kipisi leko'
+    Words,←' '(≠⊆⊢)'monsuta tonsi jasima kijetesantakalu soko meso epiku kokosila lanpan'
+    Words,←' '(≠⊆⊢)'n misikeke ku ni ni ni sewi'
+
+    Latin←{				        ⍝ text of glyph ⍵.
+        n←(⎕UCS ⍵)-989440		⍝ offset from U+F1900.
+        n<≢Words:(⎕IO+n)⊃Words	⍝ word or ni/sewi variant.
+        n∊149 150:''			⍝ stacking and scaling joiners vanish.
+        n=156:'.'			    ⍝ middle dot ends a sentence.
+        n=157:':'			    ⍝ colon.
+        ⍵				        ⍝ other code points stay as they are.
+    }
+
+    Name←{				                    ⍝ name inside cartouche ⍵.
+        words←' '(≠⊆⊢)1↓¯1↓⍵.Match	        ⍝ words between the markers.
+        0=≢words:''			                ⍝ empty cartouche gives no name.
+        initials←⊃¨words                    ⍝ first letter of each word.
+        (1 ⎕C 1↑initials),⎕C 1↓initials	    ⍝ first letter upper, rest lower case.
+    }
+
+    Normalize←{				                            ⍝ normalized code ⍵.
+        s←('#[^\n]*' '[\t\r]'⎕R'' ' '⍠'Mode' 'D'),⍵		⍝ comments go, tabs and CR become blanks.
+        glyph←'[',(⎕UCS 989440),'-',(⎕UCS 989695),']'	⍝ any code point in the sitelen pona block.
+        s←glyph ⎕R{' ',(Latin ⊃⍵.Match),' '}⊢s			⍝ each glyph becomes its text, padded.
+        open close←⎕UCS 989584 989585				    ⍝ cartouche start and end.
+        cartouche←open,'[ A-Za-z]*',close			    ⍝ a cartouche holding only words.
+        s←cartouche ⎕R Name⊢s					        ⍝ cartouche becomes a name. Broken ones keep markers.
+        s←':|\.(?!\d)'⎕R' & '⊢s					        ⍝ colon and sentence end become tokens, not decimals.
+
+        ('(?<![^\n]) +| +(?![^\n])' ' +'⎕R'' ' '⍠'Mode' 'D')s	⍝ trim lines, one blank between tokens. LF stay for line numbers.
+    }
+
+    Run←{⎕SIGNAL 16}			⍝ result of code ⍵. Errors: ⎕SIGNAL⊂('EN' n)('Message'(⍕line)),
+					⍝ n: 2 syntax, 6 name, 5 length, 11 domain, 3 index.
 :EndNamespace

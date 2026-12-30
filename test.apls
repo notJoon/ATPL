@@ -17,18 +17,20 @@ WORDS,←' '(≠⊆⊢)'soweli suli suno supa suwi tan taso tawa telo tenpo toki
 WORDS,←' '(≠⊆⊢)'uta utala walo wan waso wawa weka wile namako kin oko kipisi leko'
 WORDS,←' '(≠⊆⊢)'monsuta tonsi jasima kijetesantakalu soko meso epiku kokosila lanpan'
 WORDS,←' '(≠⊆⊢)'n misikeke ku'
+VARIANTS←'ni' 'ni' 'ni' 'sewi'		⍝ U+F1989 to U+F198C.
 
-Glyph←{⎕UCS 989439+WORDS⍳⊂⍵}		⍝ glyph of word ⍵.
+U←{⎕UCS 989439+⍵}			⍝ glyph at offset ⍵ from U+F1900, 1 based.
+Glyph←{U WORDS⍳⊂⍵}			⍝ glyph of word ⍵.
 Letter←{Glyph⊃WORDS/⍨⍵=⊃¨WORDS}		⍝ glyph of a word starting with letter ⍵.
 
 Sitelen←{				⍝ code ⍵ written in sitelen pona.
-    pats←'#.*' '[a-z]+' '[A-Z][a-z]*' ':' '\.(?!\d)'
+    pats←'#.*' '(?<!\S)[a-z]+(?![^\s.:])' '(?<!\S)[A-Z][a-z]*(?![^\s.:])' ':' '\.(?!\d)'
     s←pats ⎕R{
         m←⍵.Match
         0=⍵.PatternNum:m
-        2=⍵.PatternNum:(⎕UCS 989584),(∊Letter¨⎕C m),⎕UCS 989585
-        3=⍵.PatternNum:⎕UCS 989597
-        4=⍵.PatternNum:⎕UCS 989596
+        2=⍵.PatternNum:(U 145),(∊Letter¨⎕C m),U 146
+        3=⍵.PatternNum:U 158
+        4=⍵.PatternNum:U 157
         (⊂m)∊WORDS:Glyph m
         m
     }⍵
@@ -48,9 +50,9 @@ Kind←{					⍝ name of error number ⍵.
     (2 6 5 11 3⍳⍵)⊃names,⊂⎕DMX.EM
 }
 
-Got←{					⍝ actual result of code ⍵.
+Try←{					⍝ result of ⍺⍺ ⍵, or its error.
     0::'error'(Kind ⎕DMX.EN)(⊃⊃⌽⎕VFI ⎕DMX.Message)
-    'value'(atpl.Run ⍵)
+    'value'(⍺⍺ ⍵)
 }
 
 Want←{					⍝ expected result of case ⍵.
@@ -61,21 +63,65 @@ Want←{					⍝ expected result of case ⍵.
 Show←{					⍝ result ⍵ as text.
     'error'≡⊃⍵:(2⊃⍵),' error at line ',⍕3⊃⍵
     v←2⊃⍵
+    0=10|⎕DR v:'"',('\n'⎕R'\\n'⊢v),'"'
     0=≢⍴v:⍕v
     (⍕⍴v),'⍴',⍕,v
 }
 
-Check←{					⍝ 1 if case ⍵ passes.
-    g w←(Got ⍵.code)(Want ⍵.expected)
-    g≡w:1
-    _←Print'FAIL ',⍵.name
-    _←Print'  want: ',Show w
-    _←Print'  got:  ',Show g
+Expect←{				⍝ 1 if got ⍺ matches want ⍵.
+    ⍺≡⍵:1
+    _←Print'FAIL ',⍺⍺
+    _←Print'  want: ',Show ⍵
+    _←Print'  got:  ',Show ⍺
     0
 }
 
+Check←{					⍝ 1 if case ⍵ passes.
+    ({atpl.Run ⍵}Try ⍵.code)(⍵.name Expect)Want ⍵.expected
+}
+
+NormalizeTo←{				⍝ 1 if code ⍺ normalizes to ⍵.
+    (N Try ⍺)(⍺⍺ Expect)'value'⍵
+}
+
+N←{atpl.Normalize ⍵}
+
+Valid←{					⍝ result ⍵ if it is a value. Two equal errors must not pass.
+    'value'≡⊃⍵:⍵
+    'value'('a value, not ',Show ⍵)
+}
+
 cases←⎕JSON⊃⎕NGET'tests.json'
+codes←{⍵.code}¨cases
+names←{⍵.name}¨cases
 latin←cases/⍨{∧/989440>⎕UCS ⍵.code}¨cases
-ok←Check¨cases,Variant¨latin		⍝ every latin case must also pass in glyphs.
+
+entries←WORDS,VARIANTS
+table←{(N Try U ⍵)(('normalize/',⍵⊃entries)Expect)'value'(⍵⊃entries)}¨⍳≢entries
+examples←⍬
+examples,←'nanpa li 2. o mute'('normalize/period'NormalizeTo)'nanpa li 2 . o mute'
+examples,←'o sin e 0.5 -2 kepeken 1'('normalize/decimal'NormalizeTo)'o sin e 0.5 -2 kepeken 1'
+examples,←'nanpa li ni: o'('normalize/colon'NormalizeTo)'nanpa li ni : o'
+examples,←('# toki',LF,LF,'nanpa li 2 # tu',LF,'nanpa')('normalize/comments keep lines'NormalizeTo)LF,LF,'nanpa li 2',LF,'nanpa'
+examples,←('  nanpa ',(⎕UCS 9),'  li 3  ')('normalize/blanks collapse'NormalizeTo)'nanpa li 3'
+examples,←(U 62 145 12 116 15 146 40)('normalize/cartouche'NormalizeTo)'nanpa Ewi li'
+examples,←(U 27 150 44)('normalize/stacking joiner'NormalizeTo)'kili loje'
+examples,←(U 27 151 44)('normalize/scaling joiner'NormalizeTo)'kili loje'
+examples,←((U 40),'3')('normalize/glyph next to digit'NormalizeTo)'li 3'
+examples,←'o foo e 2⍎3'('normalize/unknown text kept'NormalizeTo)'o foo e 2⍎3'
+examples,←(U 69 142 10)('normalize/reserved code point kept'NormalizeTo)'o ',(U 142),' e'
+examples,←((U 145),'3',U 146)('normalize/broken cartouche kept'NormalizeTo)(U 145),' 3 ',U 146
+
+want←Valid¨N Try¨codes
+Same←{					⍝ 1 if case ⍵ normalizes the same in glyphs and twice.
+    c w←(⍵⊃codes)(⍵⊃want)
+    a←(N Try Sitelen c)(('normalize/sitelen/',⍵⊃names)Expect)w
+    b←(N Try 2⊃w)(('normalize/idempotent/',⍵⊃names)Expect)w
+    a b
+}
+same←∊Same¨⍳≢cases
+
+runs←Check¨cases,Variant¨latin		⍝ every latin case must also pass in glyphs.
+ok←table,examples,same,runs
 Print(⍕+/ok),'/',(⍕≢ok),' passed'
 ⎕OFF(~∧/ok)				⍝ exit 1 on failure. ⎕OFF ~x exits 0.
