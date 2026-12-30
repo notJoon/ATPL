@@ -1,0 +1,124 @@
+                              A T P L
+                       A Toki Pona Language
+
+
+ATPL is a programming language that combines APL and Toki Pona.
+Programs are written with the grammar and expressions of Toki Pona.
+
+It follows APL's array model -- every value is an array, and each
+sentence is one array operation.
+
+ATPL supports both Latin letters and sitelen pona glyphs.
+
+The interpreter MUST be written in APL.
+
+1. EXAMPLE
+----------
+
+Computing a mean value:
+
+    nanpa li 3 1 4 1 5
+    nanpa la o kipisi e sin ale ona kepeken mute ona
+
+    => 2.8
+
+This means:
+  "Given the numbers, divide their total by their count."
+
+The same code in pona glyphs:
+
+![sitelen pona example](docs/example.svg)
+
+    󱤽 󱤧 3 1 4 1 5
+    󱤽 󱤡 󱥄 󱥻 󱤉 󱥝 󱤄 󱥆 󱤙 󱤼 󱥆
+
+The glyphs use UCSUR code points (U+F1900 and up).
+If they show as broken boxes or blanks, you need a font
+that supports UCSUR, such as nasin-napa.
+
+2. GRAMMAR
+----------
+
+    A li B                  assign `B` to `A`
+    o F e A kepeken B       apply function `F` to `A` and `B`
+    X la ...                pass `X` as the argument
+    ona                     the argument passed in
+    ni                      the result of the prev command
+    F ale A                 reduce all of `A` with `F`
+    F pi G A                apply `F` to the result of `G`
+    nasin N li ni: ...      define function `N
+
+
+3. Algorithm
+------------
+
+구문 트리를 만들지 않는다. Toki Pona 명사구의 어순이 APL의 전위
+표기와 같으므로, 문장을 APL 식으로 번역해 그대로 실행한다.
+
+We don't have to build syntax tree for this. The word
+order of a Toki Pona noun phrase matches APL's prefix
+notation, so each sentence is translates into an APL
+expression and executed as-is.
+
+
+
+      sitelen pona           latin
+           |                   |
+           +---------+---------+
+                     |
+                     v
+            +-----------------+
+            |  1. normalize   |
+            +-----------------+
+                     |
+                     v
+            +-----------------+
+            |  2. tokenize    |
+            +-----------------+
+                     |
+                     v
+            +-----------------+
+            |  3. merge       |
+            +-----------------+
+                     |
+                     v
+            +-----------------+   error
+            |  4. check       |----------> pakala!
+            +-----------------+               ^
+                     |                        |
+                     v                        |
+            +-----------------+               |
+            |  5. translate   |               |
+            +-----------------+               |
+                     |                        |
+                     v                        |
+            +-----------------+   error       |
+            |  6. execute     |---------------+
+            +-----------------+
+                     |
+                     v
+                   array
+
+    1. normalize    convert glyphs to Latin spelling
+    2. tokenize     given each work an `id` and a word class
+    3. merge        join numerals, names & modifiers into tokens
+    4. check        check the grammar with a finite automaton
+    5. translate    split a particles, map words to APL gragments
+    6. execute      excute the finisjed APL expression
+
+The translate step, applied to the example:
+
+    nanpa la o kipisi e sin ale ona kepeken mute ona
+      |          |      |           |       |
+      |          |      +-----+-----+       +---+----+
+      |          |            |                 |
+      v          v            v                 v
+    nanpa        ÷           +/⍵               ≢⍵
+      |          |            |                 |
+      +----------+-----+------+-----------------+
+                       |
+                       v
+           ni←{(+/⍵)÷(≢⍵)}nanpa
+
+
+                                                             o pona!
