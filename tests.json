@@ -1,119 +1,1583 @@
 [
-  {"name":"literal/number","code":"3","expected":{"shape":[],"data":[3]}},
-  {"name":"literal/vector","code":"3 1 4","expected":{"shape":[3],"data":[3,1,4]}},
-  {"name":"literal/negative","code":"-2 5","expected":{"shape":[2],"data":[-2,5]}},
-  {"name":"literal/decimal","code":"0.5 1.25","expected":{"shape":[2],"data":[0.5,1.25]}},
-  {"name":"literal/wan","code":"wan","expected":{"shape":[],"data":[1]}},
-  {"name":"literal/ala is zero","code":"ala","expected":{"shape":[],"data":[0]}},
-  {"name":"literal/numerals add up","code":"luka luka tu wan","expected":{"shape":[],"data":[13]}},
-  {"name":"literal/en joins","code":"1 2 en 9","expected":{"shape":[3],"data":[1,2,9]}},
-  {"name":"syntax/assign","code":"nanpa li 3 1 4\nnanpa","expected":{"shape":[3],"data":[3,1,4]}},
-  {"name":"syntax/reassign","code":"nanpa li 3\nnanpa li 7\nnanpa","expected":{"shape":[],"data":[7]}},
-  {"name":"syntax/two-word name","code":"kili loje li 3\no sin e kili loje kepeken wan","expected":{"shape":[],"data":[4]}},
-  {"name":"syntax/proper names are distinct","code":"nanpa Ewi li 1\nnanpa Oto li 2\no weka e nanpa Oto kepeken nanpa Ewi","expected":{"shape":[],"data":[1]}},
-  {"name":"syntax/period ends sentence","code":"nanpa li 2. o mute e nanpa kepeken 4","expected":{"shape":[],"data":[8]}},
-  {"name":"syntax/comment and blank line","code":"# toki\n\nnanpa li 2 # tu\nnanpa","expected":{"shape":[],"data":[2]}},
-  {"name":"syntax/lon as preposition","code":"o sin e 1 lon 2","expected":{"shape":[],"data":[3]}},
-  {"name":"syntax/tawa as preposition","code":"o sin e 1 tawa 2","expected":{"shape":[],"data":[3]}},
-  {"name":"syntax/repeated e joins","code":"o sin e 1 2 e 3 kepeken luka","expected":{"shape":[3],"data":[6,7,8]}},
-  {"name":"syntax/ni is previous result","code":"o sin e 1 kepeken 2\no mute e ni kepeken ni","expected":{"shape":[],"data":[9]}},
-  {"name":"syntax/assignment keeps ni","code":"o sin e 1 kepeken 2\nnanpa li 100\nni","expected":{"shape":[],"data":[3]}},
-  {"name":"syntax/li ni with colon","code":"nanpa li ni: o sin e 1 kepeken 2\nnanpa","expected":{"shape":[],"data":[3]}},
-  {"name":"syntax/la binds ona","code":"1 2 3 la o sin e ona kepeken ona","expected":{"shape":[3],"data":[2,4,6]}},
-  {"name":"syntax/pi groups","code":"sin ale pi linja 9","expected":{"shape":[],"data":[45]}},
-  {"name":"syntax/pi spans en","code":"suli ale pi 1 2 en 9","expected":{"shape":[],"data":[9]}},
-  {"name":"syntax/pi chain","code":"monsi pi pona 3 1 2","expected":{"shape":[3],"data":[3,2,1]}},
-  {"name":"dyadic/sin","code":"o sin e 1 2 3 kepeken 10","expected":{"shape":[3],"data":[11,12,13]}},
-  {"name":"dyadic/weka order","code":"o weka e 5 kepeken 3","expected":{"shape":[],"data":[2]}},
-  {"name":"dyadic/mute","code":"o mute e 2 3 kepeken 4 5","expected":{"shape":[2],"data":[8,15]}},
-  {"name":"dyadic/kipisi order","code":"o kipisi e 1 3 kepeken 4","expected":{"shape":[2],"data":[0.25,0.75]}},
-  {"name":"dyadic/wawa order","code":"o wawa e 2 3 kepeken 3","expected":{"shape":[2],"data":[8,27]}},
-  {"name":"dyadic/awen","code":"o awen e 7 8 9 kepeken 3","expected":{"shape":[3],"data":[1,2,0]}},
-  {"name":"dyadic/awen negative","code":"o awen e -1 kepeken 3","expected":{"shape":[],"data":[2]}},
-  {"name":"dyadic/suli","code":"o suli e 1 5 kepeken 3","expected":{"shape":[2],"data":[3,5]}},
-  {"name":"dyadic/lili","code":"o lili e 1 5 kepeken 3","expected":{"shape":[2],"data":[1,3]}},
-  {"name":"dyadic/sama","code":"o sama e 1 2 3 kepeken 2","expected":{"shape":[3],"data":[0,1,0]}},
-  {"name":"dyadic/sama ala","code":"o sama ala e 1 2 3 kepeken 2","expected":{"shape":[3],"data":[1,0,1]}},
-  {"name":"dyadic/sewi","code":"o sewi e 1 2 3 kepeken 2","expected":{"shape":[3],"data":[0,0,1]}},
-  {"name":"dyadic/sewi ala","code":"o sewi ala e 1 2 3 kepeken 2","expected":{"shape":[3],"data":[1,1,0]}},
-  {"name":"dyadic/anpa","code":"o anpa e 1 2 3 kepeken 2","expected":{"shape":[3],"data":[1,0,0]}},
-  {"name":"dyadic/anpa ala","code":"o anpa ala e 1 2 3 kepeken 2","expected":{"shape":[3],"data":[0,1,1]}},
-  {"name":"dyadic/sama is tolerant","code":"o sin e 0.1 kepeken 0.2\no sama e ni kepeken 0.3","expected":{"shape":[],"data":[1]}},
-  {"name":"dyadic/insa","code":"o insa e linja 4 lon 2 3","expected":{"shape":[4],"data":[0,1,1,0]}},
-  {"name":"dyadic/insa ala","code":"o insa ala e linja 4 lon 2 3","expected":{"shape":[4],"data":[1,0,0,1]}},
-  {"name":"monadic/mute counts","code":"mute 3 1 4","expected":{"shape":[],"data":[3]}},
-  {"name":"monadic/mute of scalar","code":"mute 7","expected":{"shape":[],"data":[1]}},
-  {"name":"monadic/weka negates","code":"weka 1 -2","expected":{"shape":[2],"data":[-1,2]}},
-  {"name":"monadic/kipisi reciprocal","code":"kipisi 2 4","expected":{"shape":[2],"data":[0.5,0.25]}},
-  {"name":"monadic/suli ceiling","code":"suli 1.2 -1.2","expected":{"shape":[2],"data":[2,-1]}},
-  {"name":"monadic/lili floor","code":"lili 1.8 -1.2","expected":{"shape":[2],"data":[1,-2]}},
-  {"name":"monadic/linja","code":"linja 5","expected":{"shape":[5],"data":[1,2,3,4,5]}},
-  {"name":"monadic/linja zero","code":"linja 0","expected":{"shape":[0],"data":[]}},
-  {"name":"monadic/pona sorts","code":"pona 3 1 2","expected":{"shape":[3],"data":[1,2,3]}},
-  {"name":"monadic/monsi","code":"monsi 1 2 3","expected":{"shape":[3],"data":[3,2,1]}},
-  {"name":"monadic/alasa finds positions","code":"alasa 0 1 1","expected":{"shape":[2],"data":[2,3]}},
-  {"name":"monadic/as command","code":"o monsi e 1 2 3","expected":{"shape":[3],"data":[3,2,1]}},
-  {"name":"matrix/sijelo reshapes","code":"o sijelo e linja 6 tawa 2 3","expected":{"shape":[2,3],"data":[1,2,3,4,5,6]}},
-  {"name":"matrix/sijelo recycles","code":"o sijelo e 1 2 tawa 2 2","expected":{"shape":[2,2],"data":[1,2,1,2]}},
-  {"name":"matrix/sijelo is shape","code":"nanpa li ni: o sijelo e linja 6 tawa 2 3\nsijelo nanpa","expected":{"shape":[2],"data":[2,3]}},
-  {"name":"matrix/shape of scalar","code":"sijelo 5","expected":{"shape":[0],"data":[]}},
-  {"name":"matrix/esun","code":"nanpa li ni: o sijelo e linja 6 tawa 2 3\nesun nanpa","expected":{"shape":[3,2],"data":[1,4,2,5,3,6]}},
-  {"name":"matrix/mute counts rows","code":"nanpa li ni: o sijelo e linja 6 tawa 2 3\nmute nanpa","expected":{"shape":[],"data":[2]}},
-  {"name":"matrix/monsi last axis","code":"nanpa li ni: o sijelo e linja 6 tawa 2 3\nmonsi nanpa","expected":{"shape":[2,3],"data":[3,2,1,6,5,4]}},
-  {"name":"matrix/sin ale rows","code":"nanpa li ni: o sijelo e linja 6 tawa 2 3\nsin ale nanpa","expected":{"shape":[2],"data":[6,15]}},
-  {"name":"matrix/sin ale anpa columns","code":"nanpa li ni: o sijelo e linja 6 tawa 2 3\nsin ale anpa nanpa","expected":{"shape":[3],"data":[5,7,9]}},
-  {"name":"matrix/sin kama rows","code":"nanpa li ni: o sijelo e linja 6 tawa 2 3\nsin kama nanpa","expected":{"shape":[2,3],"data":[1,3,6,4,9,15]}},
-  {"name":"matrix/scalar extends","code":"nanpa li ni: o sijelo e linja 6 tawa 2 3\no mute e nanpa kepeken 2","expected":{"shape":[2,3],"data":[2,4,6,8,10,12]}},
-  {"name":"operator/sin ale","code":"sin ale 3 1 4 1 5","expected":{"shape":[],"data":[14]}},
-  {"name":"operator/mute ale","code":"mute ale pi linja 5","expected":{"shape":[],"data":[120]}},
-  {"name":"operator/suli ale","code":"suli ale 3 9 4","expected":{"shape":[],"data":[9]}},
-  {"name":"operator/lili ale","code":"lili ale 3 9 4","expected":{"shape":[],"data":[3]}},
-  {"name":"operator/weka ale folds from right","code":"weka ale 1 2 3","expected":{"shape":[],"data":[2]}},
-  {"name":"operator/sin ale of empty","code":"sin ale pi linja 0","expected":{"shape":[],"data":[0]}},
-  {"name":"operator/mute ale of empty","code":"mute ale pi linja 0","expected":{"shape":[],"data":[1]}},
-  {"name":"operator/sin kama","code":"sin kama 5 -2 7","expected":{"shape":[3],"data":[5,3,10]}},
-  {"name":"operator/weka kama","code":"weka kama 1 2 3 4","expected":{"shape":[4],"data":[1,-1,2,-2]}},
-  {"name":"operator/outer mute","code":"o mute ale e 1 2 kepeken 1 2 3","expected":{"shape":[2,3],"data":[1,2,3,2,4,6]}},
-  {"name":"operator/outer weka order","code":"o weka ale e 10 20 kepeken 1 2","expected":{"shape":[2,2],"data":[9,8,19,18]}},
-  {"name":"operator/outer awen order","code":"o awen ale e 5 6 kepeken 2 3","expected":{"shape":[2,2],"data":[1,2,0,0]}},
-  {"name":"select/jo","code":"o jo e linja 5 kepeken 2","expected":{"shape":[2],"data":[1,2]}},
-  {"name":"select/jo from end","code":"o jo e linja 5 kepeken -2","expected":{"shape":[2],"data":[4,5]}},
-  {"name":"select/pana","code":"o pana e linja 5 kepeken 2","expected":{"shape":[3],"data":[3,4,5]}},
-  {"name":"select/pana from end","code":"o pana e linja 5 kepeken -2","expected":{"shape":[3],"data":[1,2,3]}},
-  {"name":"select/lukin scalar","code":"o lukin e 7 8 9 lon 2","expected":{"shape":[],"data":[8]}},
-  {"name":"select/lukin vector","code":"o lukin e 7 8 9 lon 3 1","expected":{"shape":[2],"data":[9,7]}},
-  {"name":"select/lukin row","code":"nanpa li ni: o sijelo e linja 6 tawa 2 3\no lukin e nanpa lon 2","expected":{"shape":[3],"data":[4,5,6]}},
-  {"name":"select/alasa filters","code":"o alasa e 7 8 9 kepeken 1 0 1","expected":{"shape":[2],"data":[7,9]}},
-  {"name":"select/alasa none","code":"o alasa e 7 8 kepeken 0 0","expected":{"shape":[0],"data":[]}},
-  {"name":"select/sike","code":"o sike e linja 5 kepeken 2","expected":{"shape":[5],"data":[3,4,5,1,2]}},
-  {"name":"select/sike back","code":"o sike e linja 5 kepeken -1","expected":{"shape":[5],"data":[5,1,2,3,4]}},
-  {"name":"nasin/as command","code":"nasin Meso li ni: o kipisi e sin ale ona kepeken mute ona\no pali e 2 4 9 kepeken nasin Meso","expected":{"shape":[],"data":[5]}},
-  {"name":"nasin/as noun","code":"nasin Meso li ni: o kipisi e sin ale ona kepeken mute ona\nnasin Meso 2 4 9","expected":{"shape":[],"data":[5]}},
-  {"name":"nasin/li without ni","code":"nasin Tu li sin ale ona\nnasin Tu 1 2 3","expected":{"shape":[],"data":[6]}},
-  {"name":"nasin/calls nasin","code":"nasin Meso li ni: o kipisi e sin ale ona kepeken mute ona\nnasin Sike li ni: o weka e ona kepeken nasin Meso ona\nnasin Sike 2 4 9","expected":{"shape":[3],"data":[-3,-1,4]}},
-  {"name":"program/mean","code":"nanpa li 3 1 4 1 5\nnanpa la o kipisi e sin ale ona kepeken mute ona","expected":{"shape":[],"data":[2.8]}},
-  {"name":"program/primes","code":"nanpa li linja 30\no awen ale e nanpa kepeken nanpa\no sama e ni kepeken ala\no sin ale e ni\no sama e ni kepeken tu\no alasa e nanpa kepeken ni","expected":{"shape":[10],"data":[2,3,5,7,11,13,17,19,23,29]}},
-  {"name":"program/keep positives","code":"mani li 5 -2 7 -4 6\no sewi e mani kepeken ala\no alasa e mani kepeken ni","expected":{"shape":[3],"data":[5,7,6]}},
-  {"name":"program/variance","code":"nasin Meso li ni: o kipisi e sin ale ona kepeken mute ona\nnanpa li 2 4 4 4 5 5 7 9\no pali e nanpa kepeken nasin Meso\no weka e nanpa kepeken ni\no wawa e ni kepeken tu\nnasin Meso ni","expected":{"shape":[],"data":[4]}},
-  {"name":"error/unknown word","code":"o foo e 3","expected":{"error":"syntax","line":1}},
-  {"name":"error/incomplete sentence","code":"nanpa li","expected":{"error":"syntax","line":1}},
-  {"name":"error/missing object","code":"o sin","expected":{"error":"syntax","line":1}},
-  {"name":"error/missing pi","code":"sin ale suli 3","expected":{"error":"syntax","line":1}},
-  {"name":"error/dyadic needs kepeken","code":"o sin e 3","expected":{"error":"syntax","line":1}},
-  {"name":"error/undefined name","code":"nanpa","expected":{"error":"name","line":1}},
-  {"name":"error/ona without la","code":"ona","expected":{"error":"name","line":1}},
-  {"name":"error/ni before any command","code":"ni","expected":{"error":"name","line":1}},
-  {"name":"error/undefined nasin","code":"nasin Meso 3","expected":{"error":"name","line":1}},
-  {"name":"error/length mismatch","code":"o sin e 1 2 kepeken 1 2 3","expected":{"error":"length","line":1}},
-  {"name":"error/filter length mismatch","code":"o alasa e 1 2 3 kepeken 1 0","expected":{"error":"length","line":1}},
-  {"name":"error/divide by zero","code":"o kipisi e 1 kepeken 0","expected":{"error":"domain","line":1}},
-  {"name":"error/linja of fraction","code":"linja 1.5","expected":{"error":"domain","line":1}},
-  {"name":"error/index out of range","code":"o lukin e 7 8 9 lon 4","expected":{"error":"index","line":1}},
-  {"name":"error/reports line","code":"nanpa li 1 2\nnanpa la o sin e ona kepeken 1 2 3","expected":{"error":"length","line":2}},
-  {"name":"glyph/program/mean","code":"\udb86\udd3d \udb86\udd27 3 1 4 1 5\n\udb86\udd3d \udb86\udd21 \udb86\udd44 \udb86\udd7b \udb86\udd09 \udb86\udd5d \udb86\udd04 \udb86\udd46 \udb86\udd19 \udb86\udd3c \udb86\udd46","expected":{"shape":[],"data":[2.8]}},
-  {"name":"glyph/program/primes","code":"\udb86\udd3d \udb86\udd27 \udb86\udd29 30\n\udb86\udd44 \udb86\udd08 \udb86\udd04 \udb86\udd09 \udb86\udd3d \udb86\udd19 \udb86\udd3d\n\udb86\udd44 \udb86\udd56 \udb86\udd09 \udb86\udd41 \udb86\udd19 \udb86\udd02\n\udb86\udd44 \udb86\udd5d \udb86\udd04 \udb86\udd09 \udb86\udd41\n\udb86\udd44 \udb86\udd56 \udb86\udd09 \udb86\udd41 \udb86\udd19 \udb86\udd6e\n\udb86\udd44 \udb86\udd03 \udb86\udd09 \udb86\udd3d \udb86\udd19 \udb86\udd41","expected":{"shape":[10],"data":[2,3,5,7,11,13,17,19,23,29]}},
-  {"name":"glyph/syntax/pi groups","code":"\udb86\udd5d \udb86\udd04 \udb86\udd4d \udb86\udd29 9","expected":{"shape":[],"data":[45]}},
-  {"name":"glyph/dyadic/sama ala","code":"\udb86\udd44 \udb86\udd56 \udb86\udd02 \udb86\udd09 1 2 3 \udb86\udd19 2","expected":{"shape":[3],"data":[1,0,1]}},
-  {"name":"glyph/syntax/two-word name","code":"\udb86\udd1a \udb86\udd2b \udb86\udd27 3\n\udb86\udd44 \udb86\udd5d \udb86\udd09 \udb86\udd1a \udb86\udd2b \udb86\udd19 \udb86\udd73","expected":{"shape":[],"data":[4]}},
-  {"name":"glyph/error/length mismatch","code":"\udb86\udd44 \udb86\udd5d \udb86\udd09 1 2 \udb86\udd19 1 2 3","expected":{"error":"length","line":1}}
+  {
+    "name": "literal/number",
+    "code": "3",
+    "expected": {
+      "shape": [],
+      "data": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "literal/vector",
+    "code": "3 1 4",
+    "expected": {
+      "shape": [
+        3
+      ],
+      "data": [
+        3,
+        1,
+        4
+      ]
+    }
+  },
+  {
+    "name": "literal/negative",
+    "code": "-2 5",
+    "expected": {
+      "shape": [
+        2
+      ],
+      "data": [
+        -2,
+        5
+      ]
+    }
+  },
+  {
+    "name": "literal/decimal",
+    "code": "0.5 1.25",
+    "expected": {
+      "shape": [
+        2
+      ],
+      "data": [
+        0.5,
+        1.25
+      ]
+    }
+  },
+  {
+    "name": "literal/wan",
+    "code": "wan",
+    "expected": {
+      "shape": [],
+      "data": [
+        1
+      ]
+    }
+  },
+  {
+    "name": "literal/ala is zero",
+    "code": "ala",
+    "expected": {
+      "shape": [],
+      "data": [
+        0
+      ]
+    }
+  },
+  {
+    "name": "literal/numerals add up",
+    "code": "luka luka tu wan",
+    "expected": {
+      "shape": [],
+      "data": [
+        13
+      ]
+    }
+  },
+  {
+    "name": "literal/en joins",
+    "code": "1 2 en 9",
+    "expected": {
+      "shape": [
+        3
+      ],
+      "data": [
+        1,
+        2,
+        9
+      ]
+    }
+  },
+  {
+    "name": "syntax/assign",
+    "code": "nanpa li 3 1 4\nnanpa",
+    "expected": {
+      "shape": [
+        3
+      ],
+      "data": [
+        3,
+        1,
+        4
+      ]
+    }
+  },
+  {
+    "name": "syntax/reassign",
+    "code": "nanpa li 3\nnanpa li 7\nnanpa",
+    "expected": {
+      "shape": [],
+      "data": [
+        7
+      ]
+    }
+  },
+  {
+    "name": "syntax/two-word name",
+    "code": "kili loje li 3\no sin e kili loje kepeken wan",
+    "expected": {
+      "shape": [],
+      "data": [
+        4
+      ]
+    }
+  },
+  {
+    "name": "syntax/proper names are distinct",
+    "code": "nanpa Ewi li 1\nnanpa Oto li 2\no weka e nanpa Oto kepeken nanpa Ewi",
+    "expected": {
+      "shape": [],
+      "data": [
+        1
+      ]
+    }
+  },
+  {
+    "name": "syntax/period ends sentence",
+    "code": "nanpa li 2. o mute e nanpa kepeken 4",
+    "expected": {
+      "shape": [],
+      "data": [
+        8
+      ]
+    }
+  },
+  {
+    "name": "syntax/comment and blank line",
+    "code": "# toki\n\nnanpa li 2 # tu\nnanpa",
+    "expected": {
+      "shape": [],
+      "data": [
+        2
+      ]
+    }
+  },
+  {
+    "name": "syntax/lon as preposition",
+    "code": "o sin e 1 lon 2",
+    "expected": {
+      "shape": [],
+      "data": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "syntax/tawa as preposition",
+    "code": "o sin e 1 tawa 2",
+    "expected": {
+      "shape": [],
+      "data": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "syntax/repeated e joins",
+    "code": "o sin e 1 2 e 3 kepeken luka",
+    "expected": {
+      "shape": [
+        3
+      ],
+      "data": [
+        6,
+        7,
+        8
+      ]
+    }
+  },
+  {
+    "name": "syntax/ni is previous result",
+    "code": "o sin e 1 kepeken 2\no mute e ni kepeken ni",
+    "expected": {
+      "shape": [],
+      "data": [
+        9
+      ]
+    }
+  },
+  {
+    "name": "syntax/assignment keeps ni",
+    "code": "o sin e 1 kepeken 2\nnanpa li 100\nni",
+    "expected": {
+      "shape": [],
+      "data": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "syntax/li ni with colon",
+    "code": "nanpa li ni: o sin e 1 kepeken 2\nnanpa",
+    "expected": {
+      "shape": [],
+      "data": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "syntax/la binds ona",
+    "code": "1 2 3 la o sin e ona kepeken ona",
+    "expected": {
+      "shape": [
+        3
+      ],
+      "data": [
+        2,
+        4,
+        6
+      ]
+    }
+  },
+  {
+    "name": "syntax/pi groups",
+    "code": "sin ale pi linja 9",
+    "expected": {
+      "shape": [],
+      "data": [
+        45
+      ]
+    }
+  },
+  {
+    "name": "syntax/pi spans en",
+    "code": "suli ale pi 1 2 en 9",
+    "expected": {
+      "shape": [],
+      "data": [
+        9
+      ]
+    }
+  },
+  {
+    "name": "syntax/pi chain",
+    "code": "monsi pi pona 3 1 2",
+    "expected": {
+      "shape": [
+        3
+      ],
+      "data": [
+        3,
+        2,
+        1
+      ]
+    }
+  },
+  {
+    "name": "dyadic/sin",
+    "code": "o sin e 1 2 3 kepeken 10",
+    "expected": {
+      "shape": [
+        3
+      ],
+      "data": [
+        11,
+        12,
+        13
+      ]
+    }
+  },
+  {
+    "name": "dyadic/weka order",
+    "code": "o weka e 5 kepeken 3",
+    "expected": {
+      "shape": [],
+      "data": [
+        2
+      ]
+    }
+  },
+  {
+    "name": "dyadic/mute",
+    "code": "o mute e 2 3 kepeken 4 5",
+    "expected": {
+      "shape": [
+        2
+      ],
+      "data": [
+        8,
+        15
+      ]
+    }
+  },
+  {
+    "name": "dyadic/kipisi order",
+    "code": "o kipisi e 1 3 kepeken 4",
+    "expected": {
+      "shape": [
+        2
+      ],
+      "data": [
+        0.25,
+        0.75
+      ]
+    }
+  },
+  {
+    "name": "dyadic/wawa order",
+    "code": "o wawa e 2 3 kepeken 3",
+    "expected": {
+      "shape": [
+        2
+      ],
+      "data": [
+        8,
+        27
+      ]
+    }
+  },
+  {
+    "name": "dyadic/awen",
+    "code": "o awen e 7 8 9 kepeken 3",
+    "expected": {
+      "shape": [
+        3
+      ],
+      "data": [
+        1,
+        2,
+        0
+      ]
+    }
+  },
+  {
+    "name": "dyadic/awen negative",
+    "code": "o awen e -1 kepeken 3",
+    "expected": {
+      "shape": [],
+      "data": [
+        2
+      ]
+    }
+  },
+  {
+    "name": "dyadic/suli",
+    "code": "o suli e 1 5 kepeken 3",
+    "expected": {
+      "shape": [
+        2
+      ],
+      "data": [
+        3,
+        5
+      ]
+    }
+  },
+  {
+    "name": "dyadic/lili",
+    "code": "o lili e 1 5 kepeken 3",
+    "expected": {
+      "shape": [
+        2
+      ],
+      "data": [
+        1,
+        3
+      ]
+    }
+  },
+  {
+    "name": "dyadic/sama",
+    "code": "o sama e 1 2 3 kepeken 2",
+    "expected": {
+      "shape": [
+        3
+      ],
+      "data": [
+        0,
+        1,
+        0
+      ]
+    }
+  },
+  {
+    "name": "dyadic/sama ala",
+    "code": "o sama ala e 1 2 3 kepeken 2",
+    "expected": {
+      "shape": [
+        3
+      ],
+      "data": [
+        1,
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "name": "dyadic/sewi",
+    "code": "o sewi e 1 2 3 kepeken 2",
+    "expected": {
+      "shape": [
+        3
+      ],
+      "data": [
+        0,
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "name": "dyadic/sewi ala",
+    "code": "o sewi ala e 1 2 3 kepeken 2",
+    "expected": {
+      "shape": [
+        3
+      ],
+      "data": [
+        1,
+        1,
+        0
+      ]
+    }
+  },
+  {
+    "name": "dyadic/anpa",
+    "code": "o anpa e 1 2 3 kepeken 2",
+    "expected": {
+      "shape": [
+        3
+      ],
+      "data": [
+        1,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "name": "dyadic/anpa ala",
+    "code": "o anpa ala e 1 2 3 kepeken 2",
+    "expected": {
+      "shape": [
+        3
+      ],
+      "data": [
+        0,
+        1,
+        1
+      ]
+    }
+  },
+  {
+    "name": "dyadic/sama is tolerant",
+    "code": "o sin e 0.1 kepeken 0.2\no sama e ni kepeken 0.3",
+    "expected": {
+      "shape": [],
+      "data": [
+        1
+      ]
+    }
+  },
+  {
+    "name": "dyadic/insa",
+    "code": "o insa e linja 4 lon 2 3",
+    "expected": {
+      "shape": [
+        4
+      ],
+      "data": [
+        0,
+        1,
+        1,
+        0
+      ]
+    }
+  },
+  {
+    "name": "dyadic/insa ala",
+    "code": "o insa ala e linja 4 lon 2 3",
+    "expected": {
+      "shape": [
+        4
+      ],
+      "data": [
+        1,
+        0,
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "name": "monadic/mute counts",
+    "code": "mute 3 1 4",
+    "expected": {
+      "shape": [],
+      "data": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "monadic/mute of scalar",
+    "code": "mute 7",
+    "expected": {
+      "shape": [],
+      "data": [
+        1
+      ]
+    }
+  },
+  {
+    "name": "monadic/weka negates",
+    "code": "weka 1 -2",
+    "expected": {
+      "shape": [
+        2
+      ],
+      "data": [
+        -1,
+        2
+      ]
+    }
+  },
+  {
+    "name": "monadic/kipisi reciprocal",
+    "code": "kipisi 2 4",
+    "expected": {
+      "shape": [
+        2
+      ],
+      "data": [
+        0.5,
+        0.25
+      ]
+    }
+  },
+  {
+    "name": "monadic/suli ceiling",
+    "code": "suli 1.2 -1.2",
+    "expected": {
+      "shape": [
+        2
+      ],
+      "data": [
+        2,
+        -1
+      ]
+    }
+  },
+  {
+    "name": "monadic/lili floor",
+    "code": "lili 1.8 -1.2",
+    "expected": {
+      "shape": [
+        2
+      ],
+      "data": [
+        1,
+        -2
+      ]
+    }
+  },
+  {
+    "name": "monadic/linja",
+    "code": "linja 5",
+    "expected": {
+      "shape": [
+        5
+      ],
+      "data": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  },
+  {
+    "name": "monadic/linja zero",
+    "code": "linja 0",
+    "expected": {
+      "shape": [
+        0
+      ],
+      "data": []
+    }
+  },
+  {
+    "name": "monadic/pona sorts",
+    "code": "pona 3 1 2",
+    "expected": {
+      "shape": [
+        3
+      ],
+      "data": [
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "name": "monadic/monsi",
+    "code": "monsi 1 2 3",
+    "expected": {
+      "shape": [
+        3
+      ],
+      "data": [
+        3,
+        2,
+        1
+      ]
+    }
+  },
+  {
+    "name": "monadic/alasa finds positions",
+    "code": "alasa 0 1 1",
+    "expected": {
+      "shape": [
+        2
+      ],
+      "data": [
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "name": "monadic/as command",
+    "code": "o monsi e 1 2 3",
+    "expected": {
+      "shape": [
+        3
+      ],
+      "data": [
+        3,
+        2,
+        1
+      ]
+    }
+  },
+  {
+    "name": "matrix/sijelo reshapes",
+    "code": "o sijelo e linja 6 tawa 2 3",
+    "expected": {
+      "shape": [
+        2,
+        3
+      ],
+      "data": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    }
+  },
+  {
+    "name": "matrix/sijelo recycles",
+    "code": "o sijelo e 1 2 tawa 2 2",
+    "expected": {
+      "shape": [
+        2,
+        2
+      ],
+      "data": [
+        1,
+        2,
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "name": "matrix/sijelo is shape",
+    "code": "nanpa li ni: o sijelo e linja 6 tawa 2 3\nsijelo nanpa",
+    "expected": {
+      "shape": [
+        2
+      ],
+      "data": [
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "name": "matrix/shape of scalar",
+    "code": "sijelo 5",
+    "expected": {
+      "shape": [
+        0
+      ],
+      "data": []
+    }
+  },
+  {
+    "name": "matrix/esun",
+    "code": "nanpa li ni: o sijelo e linja 6 tawa 2 3\nesun nanpa",
+    "expected": {
+      "shape": [
+        3,
+        2
+      ],
+      "data": [
+        1,
+        4,
+        2,
+        5,
+        3,
+        6
+      ]
+    }
+  },
+  {
+    "name": "matrix/mute counts rows",
+    "code": "nanpa li ni: o sijelo e linja 6 tawa 2 3\nmute nanpa",
+    "expected": {
+      "shape": [],
+      "data": [
+        2
+      ]
+    }
+  },
+  {
+    "name": "matrix/monsi last axis",
+    "code": "nanpa li ni: o sijelo e linja 6 tawa 2 3\nmonsi nanpa",
+    "expected": {
+      "shape": [
+        2,
+        3
+      ],
+      "data": [
+        3,
+        2,
+        1,
+        6,
+        5,
+        4
+      ]
+    }
+  },
+  {
+    "name": "matrix/sin ale rows",
+    "code": "nanpa li ni: o sijelo e linja 6 tawa 2 3\nsin ale nanpa",
+    "expected": {
+      "shape": [
+        2
+      ],
+      "data": [
+        6,
+        15
+      ]
+    }
+  },
+  {
+    "name": "matrix/sin ale anpa columns",
+    "code": "nanpa li ni: o sijelo e linja 6 tawa 2 3\nsin ale anpa nanpa",
+    "expected": {
+      "shape": [
+        3
+      ],
+      "data": [
+        5,
+        7,
+        9
+      ]
+    }
+  },
+  {
+    "name": "matrix/sin kama rows",
+    "code": "nanpa li ni: o sijelo e linja 6 tawa 2 3\nsin kama nanpa",
+    "expected": {
+      "shape": [
+        2,
+        3
+      ],
+      "data": [
+        1,
+        3,
+        6,
+        4,
+        9,
+        15
+      ]
+    }
+  },
+  {
+    "name": "matrix/scalar extends",
+    "code": "nanpa li ni: o sijelo e linja 6 tawa 2 3\no mute e nanpa kepeken 2",
+    "expected": {
+      "shape": [
+        2,
+        3
+      ],
+      "data": [
+        2,
+        4,
+        6,
+        8,
+        10,
+        12
+      ]
+    }
+  },
+  {
+    "name": "operator/sin ale",
+    "code": "sin ale 3 1 4 1 5",
+    "expected": {
+      "shape": [],
+      "data": [
+        14
+      ]
+    }
+  },
+  {
+    "name": "operator/mute ale",
+    "code": "mute ale pi linja 5",
+    "expected": {
+      "shape": [],
+      "data": [
+        120
+      ]
+    }
+  },
+  {
+    "name": "operator/suli ale",
+    "code": "suli ale 3 9 4",
+    "expected": {
+      "shape": [],
+      "data": [
+        9
+      ]
+    }
+  },
+  {
+    "name": "operator/lili ale",
+    "code": "lili ale 3 9 4",
+    "expected": {
+      "shape": [],
+      "data": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "operator/weka ale folds from right",
+    "code": "weka ale 1 2 3",
+    "expected": {
+      "shape": [],
+      "data": [
+        2
+      ]
+    }
+  },
+  {
+    "name": "operator/sin ale of empty",
+    "code": "sin ale pi linja 0",
+    "expected": {
+      "shape": [],
+      "data": [
+        0
+      ]
+    }
+  },
+  {
+    "name": "operator/mute ale of empty",
+    "code": "mute ale pi linja 0",
+    "expected": {
+      "shape": [],
+      "data": [
+        1
+      ]
+    }
+  },
+  {
+    "name": "operator/sin kama",
+    "code": "sin kama 5 -2 7",
+    "expected": {
+      "shape": [
+        3
+      ],
+      "data": [
+        5,
+        3,
+        10
+      ]
+    }
+  },
+  {
+    "name": "operator/weka kama",
+    "code": "weka kama 1 2 3 4",
+    "expected": {
+      "shape": [
+        4
+      ],
+      "data": [
+        1,
+        -1,
+        2,
+        -2
+      ]
+    }
+  },
+  {
+    "name": "operator/outer mute",
+    "code": "o mute ale e 1 2 kepeken 1 2 3",
+    "expected": {
+      "shape": [
+        2,
+        3
+      ],
+      "data": [
+        1,
+        2,
+        3,
+        2,
+        4,
+        6
+      ]
+    }
+  },
+  {
+    "name": "operator/outer weka order",
+    "code": "o weka ale e 10 20 kepeken 1 2",
+    "expected": {
+      "shape": [
+        2,
+        2
+      ],
+      "data": [
+        9,
+        8,
+        19,
+        18
+      ]
+    }
+  },
+  {
+    "name": "operator/outer awen order",
+    "code": "o awen ale e 5 6 kepeken 2 3",
+    "expected": {
+      "shape": [
+        2,
+        2
+      ],
+      "data": [
+        1,
+        2,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "name": "select/jo",
+    "code": "o jo e linja 5 kepeken 2",
+    "expected": {
+      "shape": [
+        2
+      ],
+      "data": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "name": "select/jo from end",
+    "code": "o jo e linja 5 kepeken -2",
+    "expected": {
+      "shape": [
+        2
+      ],
+      "data": [
+        4,
+        5
+      ]
+    }
+  },
+  {
+    "name": "select/pana",
+    "code": "o pana e linja 5 kepeken 2",
+    "expected": {
+      "shape": [
+        3
+      ],
+      "data": [
+        3,
+        4,
+        5
+      ]
+    }
+  },
+  {
+    "name": "select/pana from end",
+    "code": "o pana e linja 5 kepeken -2",
+    "expected": {
+      "shape": [
+        3
+      ],
+      "data": [
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "name": "select/lukin scalar",
+    "code": "o lukin e 7 8 9 lon 2",
+    "expected": {
+      "shape": [],
+      "data": [
+        8
+      ]
+    }
+  },
+  {
+    "name": "select/lukin vector",
+    "code": "o lukin e 7 8 9 lon 3 1",
+    "expected": {
+      "shape": [
+        2
+      ],
+      "data": [
+        9,
+        7
+      ]
+    }
+  },
+  {
+    "name": "select/lukin row",
+    "code": "nanpa li ni: o sijelo e linja 6 tawa 2 3\no lukin e nanpa lon 2",
+    "expected": {
+      "shape": [
+        3
+      ],
+      "data": [
+        4,
+        5,
+        6
+      ]
+    }
+  },
+  {
+    "name": "select/alasa filters",
+    "code": "o alasa e 7 8 9 kepeken 1 0 1",
+    "expected": {
+      "shape": [
+        2
+      ],
+      "data": [
+        7,
+        9
+      ]
+    }
+  },
+  {
+    "name": "select/alasa none",
+    "code": "o alasa e 7 8 kepeken 0 0",
+    "expected": {
+      "shape": [
+        0
+      ],
+      "data": []
+    }
+  },
+  {
+    "name": "select/sike",
+    "code": "o sike e linja 5 kepeken 2",
+    "expected": {
+      "shape": [
+        5
+      ],
+      "data": [
+        3,
+        4,
+        5,
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "name": "select/sike back",
+    "code": "o sike e linja 5 kepeken -1",
+    "expected": {
+      "shape": [
+        5
+      ],
+      "data": [
+        5,
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  },
+  {
+    "name": "nasin/as command",
+    "code": "nasin Meso li ni: o kipisi e sin ale ona kepeken mute ona\no pali e 2 4 9 kepeken nasin Meso",
+    "expected": {
+      "shape": [],
+      "data": [
+        5
+      ]
+    }
+  },
+  {
+    "name": "nasin/as noun",
+    "code": "nasin Meso li ni: o kipisi e sin ale ona kepeken mute ona\nnasin Meso 2 4 9",
+    "expected": {
+      "shape": [],
+      "data": [
+        5
+      ]
+    }
+  },
+  {
+    "name": "nasin/li without ni",
+    "code": "nasin Tu li sin ale ona\nnasin Tu 1 2 3",
+    "expected": {
+      "shape": [],
+      "data": [
+        6
+      ]
+    }
+  },
+  {
+    "name": "nasin/calls nasin",
+    "code": "nasin Meso li ni: o kipisi e sin ale ona kepeken mute ona\nnasin Sike li ni: o weka e ona kepeken nasin Meso ona\nnasin Sike 2 4 9",
+    "expected": {
+      "shape": [
+        3
+      ],
+      "data": [
+        -3,
+        -1,
+        4
+      ]
+    }
+  },
+  {
+    "name": "program/mean",
+    "code": "nanpa li 3 1 4 1 5\nnanpa la o kipisi e sin ale ona kepeken mute ona",
+    "expected": {
+      "shape": [],
+      "data": [
+        2.8
+      ]
+    }
+  },
+  {
+    "name": "program/primes",
+    "code": "nanpa li linja 30\no awen ale e nanpa kepeken nanpa\no sama e ni kepeken ala\no sin ale e ni\no sama e ni kepeken tu\no alasa e nanpa kepeken ni",
+    "expected": {
+      "shape": [
+        10
+      ],
+      "data": [
+        2,
+        3,
+        5,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29
+      ]
+    }
+  },
+  {
+    "name": "program/keep positives",
+    "code": "mani li 5 -2 7 -4 6\no sewi e mani kepeken ala\no alasa e mani kepeken ni",
+    "expected": {
+      "shape": [
+        3
+      ],
+      "data": [
+        5,
+        7,
+        6
+      ]
+    }
+  },
+  {
+    "name": "program/variance",
+    "code": "nasin Meso li ni: o kipisi e sin ale ona kepeken mute ona\nnanpa li 2 4 4 4 5 5 7 9\no pali e nanpa kepeken nasin Meso\no weka e nanpa kepeken ni\no wawa e ni kepeken tu\nnasin Meso ni",
+    "expected": {
+      "shape": [],
+      "data": [
+        4
+      ]
+    }
+  },
+  {
+    "name": "error/unknown word",
+    "code": "o foo e 3",
+    "expected": {
+      "error": "syntax",
+      "line": 1
+    }
+  },
+  {
+    "name": "error/incomplete sentence",
+    "code": "nanpa li",
+    "expected": {
+      "error": "syntax",
+      "line": 1
+    }
+  },
+  {
+    "name": "error/missing object",
+    "code": "o sin",
+    "expected": {
+      "error": "syntax",
+      "line": 1
+    }
+  },
+  {
+    "name": "error/missing pi",
+    "code": "sin ale suli 3",
+    "expected": {
+      "error": "syntax",
+      "line": 1
+    }
+  },
+  {
+    "name": "error/dyadic needs kepeken",
+    "code": "o sin e 3",
+    "expected": {
+      "error": "syntax",
+      "line": 1
+    }
+  },
+  {
+    "name": "error/undefined name",
+    "code": "nanpa",
+    "expected": {
+      "error": "name",
+      "line": 1
+    }
+  },
+  {
+    "name": "error/ona without la",
+    "code": "ona",
+    "expected": {
+      "error": "name",
+      "line": 1
+    }
+  },
+  {
+    "name": "error/ni before any command",
+    "code": "ni",
+    "expected": {
+      "error": "name",
+      "line": 1
+    }
+  },
+  {
+    "name": "error/undefined nasin",
+    "code": "nasin Meso 3",
+    "expected": {
+      "error": "name",
+      "line": 1
+    }
+  },
+  {
+    "name": "error/length mismatch",
+    "code": "o sin e 1 2 kepeken 1 2 3",
+    "expected": {
+      "error": "length",
+      "line": 1
+    }
+  },
+  {
+    "name": "error/filter length mismatch",
+    "code": "o alasa e 1 2 3 kepeken 1 0",
+    "expected": {
+      "error": "length",
+      "line": 1
+    }
+  },
+  {
+    "name": "error/divide by zero",
+    "code": "o kipisi e 1 kepeken 0",
+    "expected": {
+      "error": "domain",
+      "line": 1
+    }
+  },
+  {
+    "name": "error/linja of fraction",
+    "code": "linja 1.5",
+    "expected": {
+      "error": "domain",
+      "line": 1
+    }
+  },
+  {
+    "name": "error/index out of range",
+    "code": "o lukin e 7 8 9 lon 4",
+    "expected": {
+      "error": "index",
+      "line": 1
+    }
+  },
+  {
+    "name": "error/reports line",
+    "code": "nanpa li 1 2\nnanpa la o sin e ona kepeken 1 2 3",
+    "expected": {
+      "error": "length",
+      "line": 2
+    }
+  },
+  {
+    "name": "glyph/program/mean",
+    "code": "󱤽 󱤧 3 1 4 1 5\n󱤽 󱤡 󱥄 󱥻 󱤉 󱥝 󱤄 󱥆 󱤙 󱤼 󱥆",
+    "expected": {
+      "shape": [],
+      "data": [
+        2.8
+      ]
+    }
+  },
+  {
+    "name": "glyph/program/primes",
+    "code": "󱤽 󱤧 󱤩 30\n󱥄 󱤈 󱤄 󱤉 󱤽 󱤙 󱤽\n󱥄 󱥖 󱤉 󱥁 󱤙 󱤂\n󱥄 󱥝 󱤄 󱤉 󱥁\n󱥄 󱥖 󱤉 󱥁 󱤙 󱥮\n󱥄 󱤃 󱤉 󱤽 󱤙 󱥁",
+    "expected": {
+      "shape": [
+        10
+      ],
+      "data": [
+        2,
+        3,
+        5,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29
+      ]
+    }
+  },
+  {
+    "name": "glyph/syntax/pi groups",
+    "code": "󱥝 󱤄 󱥍 󱤩 9",
+    "expected": {
+      "shape": [],
+      "data": [
+        45
+      ]
+    }
+  },
+  {
+    "name": "glyph/dyadic/sama ala",
+    "code": "󱥄 󱥖 󱤂 󱤉 1 2 3 󱤙 2",
+    "expected": {
+      "shape": [
+        3
+      ],
+      "data": [
+        1,
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "name": "glyph/syntax/two-word name",
+    "code": "󱤚 󱤫 󱤧 3\n󱥄 󱥝 󱤉 󱤚 󱤫 󱤙 󱥳",
+    "expected": {
+      "shape": [],
+      "data": [
+        4
+      ]
+    }
+  },
+  {
+    "name": "glyph/error/length mismatch",
+    "code": "󱥄 󱥝 󱤉 1 2 󱤙 1 2 3",
+    "expected": {
+      "error": "length",
+      "line": 1
+    }
+  },
+  {
+    "name": "safety/apl symbol is not a word",
+    "code": "nanpa li 2⍎3",
+    "expected": {
+      "error": "syntax",
+      "line": 1
+    }
+  },
+  {
+    "name": "safety/quote is not a word",
+    "code": "nanpa li 3'",
+    "expected": {
+      "error": "syntax",
+      "line": 1
+    }
+  },
+  {
+    "name": "safety/diamond is not a separator",
+    "code": "nanpa li 1 ⋄ ⎕OFF",
+    "expected": {
+      "error": "syntax",
+      "line": 1
+    }
+  },
+  {
+    "name": "safety/proper name is letters only",
+    "code": "nanpa E⎕wi li 1",
+    "expected": {
+      "error": "syntax",
+      "line": 1
+    }
+  },
+  {
+    "name": "syntax/comment hides symbols",
+    "code": "nanpa li 2 # ⎕OFF ⋄ '\nnanpa",
+    "expected": {
+      "shape": [],
+      "data": [
+        2
+      ]
+    }
+  },
+  {
+    "name": "syntax/period keeps source line",
+    "code": "nanpa li 1 2. nanpa la o sin e ona kepeken 1 2 3",
+    "expected": {
+      "error": "length",
+      "line": 1
+    }
+  },
+  {
+    "name": "syntax/name before number",
+    "code": "nanpa li 3\nnanpa 4",
+    "expected": {
+      "error": "syntax",
+      "line": 2
+    }
+  },
+  {
+    "name": "literal/ale is not a number",
+    "code": "o sin e 1 kepeken ale",
+    "expected": {
+      "error": "syntax",
+      "line": 1
+    }
+  },
+  {
+    "name": "literal/mute is not a number",
+    "code": "o sin e 1 kepeken mute",
+    "expected": {
+      "error": "syntax",
+      "line": 1
+    }
+  },
+  {
+    "name": "error/ona ends with la sentence",
+    "code": "1 2 la o sin e ona kepeken 1\nona",
+    "expected": {
+      "error": "name",
+      "line": 2
+    }
+  },
+  {
+    "name": "glyph/no spaces between glyphs",
+    "code": "󱤽󱤧3 1 4\n󱤽",
+    "expected": {
+      "shape": [
+        3
+      ],
+      "data": [
+        3,
+        1,
+        4
+      ]
+    }
+  },
+  {
+    "name": "glyph/ni variants",
+    "code": "󱥄󱥝󱤉 1 󱤙 2\n󱥄󱤼󱤉󱦉󱤙󱦋",
+    "expected": {
+      "shape": [],
+      "data": [
+        9
+      ]
+    }
+  },
+  {
+    "name": "glyph/alternate sewi",
+    "code": "󱥄󱦌󱤉 1 2 3 󱤙 2",
+    "expected": {
+      "shape": [
+        3
+      ],
+      "data": [
+        0,
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "name": "glyph/cartouche is proper name",
+    "code": "󱤽󱦐󱤋󱥳󱤎󱦑󱤧 1\no sin e nanpa Ewi kepeken 1",
+    "expected": {
+      "shape": [],
+      "data": [
+        2
+      ]
+    }
+  },
+  {
+    "name": "glyph/stacking joiner",
+    "code": "󱤚󱦕󱤫󱤧 3\n󱥄󱥝󱤉󱤚󱤫󱤙󱥳",
+    "expected": {
+      "shape": [],
+      "data": [
+        4
+      ]
+    }
+  },
+  {
+    "name": "glyph/middle dot ends sentence",
+    "code": "󱤽󱤧 2󱦜󱥄󱤼󱤉󱤽󱤙 4",
+    "expected": {
+      "shape": [],
+      "data": [
+        8
+      ]
+    }
+  },
+  {
+    "name": "glyph/colon",
+    "code": "󱤽󱤧󱥁󱦝󱥄󱥝󱤉 1 󱤙 2\n󱤽",
+    "expected": {
+      "shape": [],
+      "data": [
+        3
+      ]
+    }
+  },
+  {
+    "name": "glyph/reserved code point",
+    "code": "󱥄󱦍󱤉 3",
+    "expected": {
+      "error": "syntax",
+      "line": 1
+    }
+  }
 ]

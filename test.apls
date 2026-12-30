@@ -5,6 +5,44 @@ Crash←{_←Print ⎕DMX.(EM,': ',Message) ⋄ ⎕OFF 2}
 ⎕TRAP←0 'E' 'Crash⍬'			⍝ runner crash exits 2.
 ⎕FIX'file://src/atpl.apln'		⍝ run from repo root.
 
+⍝ UCSUR words from U+F1900 (kreativekorp.com/ucsur), kept apart from src as the oracle.
+WORDS←' '(≠⊆⊢)'a akesi ala alasa ale anpa ante anu awen e en esun ijo ike ilo insa'
+WORDS,←' '(≠⊆⊢)'jaki jan jelo jo kala kalama kama kasi ken kepeken kili kiwen ko'
+WORDS,←' '(≠⊆⊢)'kon kule kulupu kute la lape laso lawa len lete li lili linja lipu'
+WORDS,←' '(≠⊆⊢)'loje lon luka lukin lupa ma mama mani meli mi mije moku moli monsi'
+WORDS,←' '(≠⊆⊢)'mu mun musi mute nanpa nasa nasin nena ni nimi noka o olin ona open'
+WORDS,←' '(≠⊆⊢)'pakala pali palisa pan pana pi pilin pimeja pini pipi poka poki pona'
+WORDS,←' '(≠⊆⊢)'pu sama seli selo seme sewi sijelo sike sin sina sinpin sitelen sona'
+WORDS,←' '(≠⊆⊢)'soweli suli suno supa suwi tan taso tawa telo tenpo toki tomo tu unpa'
+WORDS,←' '(≠⊆⊢)'uta utala walo wan waso wawa weka wile namako kin oko kipisi leko'
+WORDS,←' '(≠⊆⊢)'monsuta tonsi jasima kijetesantakalu soko meso epiku kokosila lanpan'
+WORDS,←' '(≠⊆⊢)'n misikeke ku'
+
+Glyph←{⎕UCS 989439+WORDS⍳⊂⍵}		⍝ glyph of word ⍵.
+Letter←{Glyph⊃WORDS/⍨⍵=⊃¨WORDS}		⍝ glyph of a word starting with letter ⍵.
+
+Sitelen←{				⍝ code ⍵ written in sitelen pona.
+    pats←'#.*' '[a-z]+' '[A-Z][a-z]*' ':' '\.(?!\d)'
+    s←pats ⎕R{
+        m←⍵.Match
+        0=⍵.PatternNum:m
+        2=⍵.PatternNum:(⎕UCS 989584),(∊Letter¨⎕C m),⎕UCS 989585
+        3=⍵.PatternNum:⎕UCS 989597
+        4=⍵.PatternNum:⎕UCS 989596
+        (⊂m)∊WORDS:Glyph m
+        m
+    }⍵
+    g←'[\x{F1900}-\x{F19FF}]'
+    ('(?<=',g,') +(?=',g,')')⎕R''⊢s
+}
+
+Variant←{				⍝ case ⍵ rewritten in sitelen pona.
+    c←⎕NS ⍵
+    c.name←'sitelen/',⍵.name
+    c.code←Sitelen ⍵.code
+    c
+}
+
 Kind←{					⍝ name of error number ⍵.
     names←'syntax' 'name' 'length' 'domain' 'index'
     (2 6 5 11 3⍳⍵)⊃names,⊂⎕DMX.EM
@@ -36,6 +74,8 @@ Check←{					⍝ 1 if case ⍵ passes.
     0
 }
 
-ok←Check¨⎕JSON⊃⎕NGET'tests.json'
+cases←⎕JSON⊃⎕NGET'tests.json'
+latin←cases/⍨{∧/989440>⎕UCS ⍵.code}¨cases
+ok←Check¨cases,Variant¨latin		⍝ every latin case must also pass in glyphs.
 Print(⍕+/ok),'/',(⍕≢ok),' passed'
 ⎕OFF(~∧/ok)				⍝ exit 1 on failure. ⎕OFF ~x exits 0.
