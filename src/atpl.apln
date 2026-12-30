@@ -40,6 +40,44 @@
         ('(?<![^\n]) +| +(?![^\n])' ' +'⎕R'' ' '⍠'Mode' 'D')s	⍝ trim lines, one blank between tokens. LF stay for line numbers.
     }
 
-    Run←{⎕SIGNAL 16}			⍝ result of code ⍵. Errors: ⎕SIGNAL⊂('EN' n)('Message'(⍕line)),
-					⍝ n: 2 syntax, 6 name, 5 length, 11 domain, 3 index.
+    ⍝ token classes. Each particle is its own column of the grammar automaton.
+    Classes←'number' 'name' 'function' 'modifier' 'li' 'e' 'la' 'o' 'pi' 'en'
+    Classes,←'prep' 'ona' 'ni' 'nasin' 'dot' 'colon' 'unknown'
+
+    ⍝ words that name APL functions.
+    Functions←' '(≠⊆⊢)'sin weka mute kipisi wawa awen suli lili sama sewi anpa insa'
+    Functions,←' '(≠⊆⊢)'linja pona monsi alasa sijelo esun jo pana lukin sike pali'
+
+    WordClass←(,¨Classes)⍳Words					            ⍝ particles, ona, ni and nasin match their class.
+    WordClass[⍸WordClass>≢Classes]←Classes⍳⊂'name'		    ⍝ other words are names.
+    WordClass[⍸Words∊'wan' 'tu' 'luka']←Classes⍳⊂'number'	⍝ numerals.
+    WordClass[⍸Words∊'ale' 'kama' 'ala']←Classes⍳⊂'modifier'	⍝ modifiers. merge decides if ala is zero.
+    WordClass[⍸Words∊Functions]←Classes⍳⊂'function'		        ⍝ words with APL fragments.
+    WordClass[⍸Words∊'kepeken' 'lon' 'tawa']←Classes⍳⊂'prep'	⍝ prepositions.
+
+    LiteralClass←{					        ⍝ class of token ⍵ outside Words.
+        ⍵≡,'.':Classes⍳⊂'dot'				⍝ sentence end.
+        ⍵≡,':':Classes⍳⊂'colon'				⍝ colon.
+
+        ≢'\A-?\d+(\.\d+)?\z'⎕S 0⊢⍵:Classes⍳⊂'number'	⍝ integer or decimal.
+        ≢'\A[A-Z][a-z]*\z'⎕S 0⊢⍵:Classes⍳⊂'name'	    ⍝ proper name.
+
+        Classes⍳⊂'unknown'      ⍝ unrecognized token.
+    }
+
+    Tokenize←{					            ⍝ tokens, classes and line numbers of normal form ⍵.
+        text←,⍵					            ⍝ source characters.
+        lf←⎕UCS 10				            ⍝ line separator.
+        word←~text∊' ',lf			        ⍝ characters within tokens.
+        tok←word⊆text				        ⍝ one string per token.
+        start←word>¯1↓0,word		       	⍝ first character of each token.
+        line←start/1++\text=lf			    ⍝ source line at each token start.
+        cls←(WordClass,0)[Words⍳tok]		⍝ word classes, zero for tokens outside Words.
+        other←⍸cls=0				        ⍝ positions of tokens outside Words.
+        cls[other]←LiteralClass¨tok[other]	⍝ classes of the remaining tokens.
+        tok cls line				        ⍝ one class and line number per token.
+    }
+
+    Run←{⎕SIGNAL 16}    ⍝ result of code ⍵. Errors: ⎕SIGNAL⊂('EN' n)('Message'(⍕line)),
+					    ⍝ n: 2 syntax, 6 name, 5 length, 11 domain, 3 index.
 :EndNamespace

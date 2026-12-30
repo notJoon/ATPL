@@ -121,7 +121,53 @@ Same←{					⍝ 1 if case ⍵ normalizes the same in glyphs and twice.
 }
 same←∊Same¨⍳≢cases
 
+Tok←{atpl.Tokenize ⍵}
+
+Classified←{				⍝ 1 if tokens ⍺ get class names ⍵.
+    ({atpl.Classes[2⊃Tok ⍵]}Try ⍺)(('tokenize/class/',⍺⍺)Expect)'value'⍵
+}
+
+Group←{					⍝ 1 if every token in ⍺ has class ⍺⍺.
+    ⍺(⍺⍺ Classified)(≢' '(≠⊆⊢)⍺)⍴⊂⍺⍺
+}
+
+Split←{					⍝ words and line numbers of normal form ⍵.
+    m←~⍵∊' ',LF
+    (m⊆⍵)((m>¯1↓0,m)/1++\LF=⍵)
+}
+
+functions←'sin weka mute kipisi wawa awen suli lili sama sewi anpa insa'
+functions,←' linja pona monsi alasa sijelo esun jo pana lukin sike pali'
+classes←⍬
+classes,←'3 -2 0.5 10 wan tu luka'('number'Group)⍬
+classes,←'nanpa kili loje mani jan toki Ewi Oto Meso Sike Tu'('name'Group)⍬
+classes,←functions('function'Group)⍬
+classes,←'ale kama ala'('modifier'Group)⍬
+classes,←'kepeken lon tawa'('prep'Group)⍬
+classes,←'li e la o pi en ona ni nasin . :'('own'Classified)'li' 'e' 'la' 'o' 'pi' 'en' 'ona' 'ni' 'nasin' 'dot' 'colon'
+classes,←('foo 2⍎3 1.2.3 - --2 ¯2 .5 1. 1e5 E⎕wi EWI eWi majuna ⎕OFF ',U 142 145)('unknown'Group)⍬
+
+layout←⍬
+layout,←({3⊃Tok ⍵}Try'nanpa li 3',LF,LF,'o sin e nanpa kepeken 1')('tokenize/lines skip blank lines'Expect)'value'(1 1 1 3 3 3 3 3 3)
+layout,←({t c l←Tok ⍵ ⋄ (≢t)(≢c)(≢l)(⊃t)}Try'nanpa')('tokenize/single token is a vector'Expect)'value'(1 1 1 'nanpa')
+layout,←({≢¨Tok ⍵}Try'')('tokenize/empty'Expect)'value'(0 0 0)
+
+Syntax←{				⍝ 1 if case ⍵ expects a syntax error.
+    2≠⍵.expected.⎕NC'error':0
+    'syntax'≡⍵.expected.error
+}
+
+Tokens←{				⍝ 1 if case ⍵ tokenizes to its words, and known words if valid.
+    n←2⊃⍵⊃want
+    a←({t c l←Tok ⍵ ⋄ t l}Try n)(('tokenize/text/',⍵⊃names)Expect)'value'(Split n)
+    Syntax ⍵⊃cases:a
+    count←{t c l←Tok ⍵ ⋄ (≢c),+/atpl.Classes[c]∊⊂'unknown'}
+    b←(count Try n)(('tokenize/known/',⍵⊃names)Expect)'value'((≢⊃Split n),0)
+    a∧b
+}
+tokens←Tokens¨⍳≢cases
+
 runs←Check¨cases,Variant¨latin		⍝ every latin case must also pass in glyphs.
-ok←table,examples,same,runs
+ok←table,examples,same,classes,layout,tokens,runs
 Print(⍕+/ok),'/',(⍕≢ok),' passed'
 ⎕OFF(~∧/ok)				⍝ exit 1 on failure. ⎕OFF ~x exits 0.
