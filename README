@@ -52,9 +52,6 @@ that supports UCSUR, such as nasin-napa.
 3. Algorithm
 ------------
 
-구문 트리를 만들지 않는다. Toki Pona 명사구의 어순이 APL의 전위
-표기와 같으므로, 문장을 APL 식으로 번역해 그대로 실행한다.
-
 We don't have to build syntax tree for this. The word
 order of a Toki Pona noun phrase matches APL's prefix
 notation, so each sentence is translates into an APL
