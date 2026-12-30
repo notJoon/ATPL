@@ -1,0 +1,11 @@
+id = "apl"
+name = "APL"
+version = "0.0.1"
+schema_version = 1
+authors = ["Lee ByeongJun"]
+description = "Dyalog APL syntax highlighting"
+repository = "https://github.com/dyalog-labs/tree-sitter-apl"
+
+[grammars.apl]
+repository = "https://github.com/dyalog-labs/tree-sitter-apl"
+rev = "224ec28ad6b736cb3b041720a81fe369456166ea"

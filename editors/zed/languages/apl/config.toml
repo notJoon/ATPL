@@ -1,0 +1,12 @@
+name = "APL"
+grammar = "apl"
+path_suffixes = ["apl", "aplf", "aplo", "apls", "apln", "aplc", "apli", "dyalog"]
+first_line_pattern = "^#!.*dyalog"
+line_comments = ["⍝ "]
+tab_size = 4
+brackets = [
+  { start = "(", end = ")", close = true, newline = false },
+  { start = "[", end = "]", close = true, newline = false },
+  { start = "{", end = "}", close = true, newline = true },
+  { start = "'", end = "'", close = true, newline = false, not_in = ["string", "comment"] },
+]
