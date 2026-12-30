@@ -1,0 +1,5 @@
+:Namespace atpl
+    Run←{⎕SIGNAL 16}	⍝ result of code ⍵.
+                        ⍝ Errors: ⎕SIGNAL⊂('EN' n)('Message'(⍕line)),
+			            ⍝ n: 2 syntax, 6 name, 5 length, 11 domain, 3 index.
+:EndNamespace

@@ -1,0 +1,41 @@
+#!/usr/bin/env dyalogscript.bash
+LF←⎕UCS 10
+Print←{⍞←⍵,LF}				⍝ stderr: ⎕← ends lines with CR.
+Crash←{_←Print ⎕DMX.(EM,': ',Message) ⋄ ⎕OFF 2}
+⎕TRAP←0 'E' 'Crash⍬'			⍝ runner crash exits 2.
+⎕FIX'file://src/atpl.apln'		⍝ run from repo root.
+
+Kind←{					⍝ name of error number ⍵.
+    names←'syntax' 'name' 'length' 'domain' 'index'
+    (2 6 5 11 3⍳⍵)⊃names,⊂⎕DMX.EM
+}
+
+Got←{					⍝ actual result of code ⍵.
+    0::'error'(Kind ⎕DMX.EN)(⊃⊃⌽⎕VFI ⎕DMX.Message)
+    'value'(atpl.Run ⍵)
+}
+
+Want←{					⍝ expected result of case ⍵.
+    2=⍵.⎕NC'error':'error'⍵.error ⍵.line
+    'value'(⍵.shape⍴⍵.data)
+}
+
+Show←{					⍝ result ⍵ as text.
+    'error'≡⊃⍵:(2⊃⍵),' error at line ',⍕3⊃⍵
+    v←2⊃⍵
+    0=≢⍴v:⍕v
+    (⍕⍴v),'⍴',⍕,v
+}
+
+Check←{					⍝ 1 if case ⍵ passes.
+    g w←(Got ⍵.code)(Want ⍵.expected)
+    g≡w:1
+    _←Print'FAIL ',⍵.name
+    _←Print'  want: ',Show w
+    _←Print'  got:  ',Show g
+    0
+}
+
+ok←Check¨⎕JSON⊃⎕NGET'tests.json'
+Print(⍕+/ok),'/',(⍕≢ok),' passed'
+⎕OFF(~∧/ok)				⍝ exit 1 on failure. ⎕OFF ~x exits 0.
