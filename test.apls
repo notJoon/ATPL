@@ -1,7 +1,7 @@
 #!/usr/bin/env dyalogscript.bash
 LF←⎕UCS 10
 Print←{⍞←⍵,LF}				⍝ stderr: ⎕← ends lines with CR.
-Crash←{_←Print ⎕DMX.(EM,': ',Message) ⋄ ⎕OFF 2}
+Crash←{0::⎕OFF 3 ⋄ _←Print ⎕DMX.(EM,': ',Message) ⋄ ⎕OFF 2}
 ⎕TRAP←0 'E' '#.Crash⍬'			⍝ runner crash exits 2.
 ⎕FIX'file://src/atpl.apln'		⍝ run from repo root.
 
