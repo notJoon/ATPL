@@ -357,6 +357,22 @@
         (⊃¨rows)(line[⊃¨groups])(2⊃¨rows)				⍝ one vector per result column.
     }
 
-    Run←{⎕SIGNAL 16}    ⍝ result of code ⍵. Errors: ⎕SIGNAL⊂('EN' n)('Message'(⍕line)),
-					    ⍝ n: 2 syntax, 6 name, 5 length, 11 domain, 3 index.
+    Compile←Translate∘Check∘Merge∘Tokenize∘Normalize	⍝ translated statements, source lines and value flags.
+
+    Execute←{																⍝ last value of the translated program ⍵.
+        apl line value←⍵													⍝ statement columns from Translate.
+        ns←⎕NS''															⍝ private namespace for this program.
+        ns.⎕IO←1															⍝ ATPL indices start at one.
+
+        step←{																⍝ value after statement ⍺, given the previous value ⍵.
+            2::⎕SIGNAL⊂('EN' 99)('EM' 'INTERNAL ERROR')('Message'(⍕⍺⊃line))	⍝ invalid APL from Translate.
+            0::⎕DMX.EN CheckError ⍺⊃line									⍝ execution error at the source line.
+            ⍺⊃value:ns⍎⍺⊃apl												⍝ statement value. Both ⍺ and ⍵ are in scope for ⍎.
+            ⍵⊣ns⍎(⍺⊃apl),'⋄0'												⍝ a definition keeps the previous value.
+        }
+        ⊃step/(⌽⍳≢apl),⊂⍬													⍝ statements in source order, initially no value.
+    }
+
+    Run←Execute∘Compile	⍝ result of ATPL source ⍵. Errors carry the source line in Message.
+						⍝ EN 2 syntax, 6 name, 5 length, 11 domain, 3 index, 99 internal.
 :EndNamespace

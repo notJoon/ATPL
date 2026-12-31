@@ -328,7 +328,19 @@ Translated←{				⍝ 1 if case ⍵ translates safely to its expected result.
 }
 translated←Translated¨cases,Variant¨latin
 
+Ran←{					⍝ 1 if code ⍺ runs to value ⍵.
+    ({atpl.Run ⍵}Try ⍺)(('run/',⍺⍺)Expect)'value'⍵
+}
+
+execs←⍬
+execs,←''('empty program'Ran)⍬
+execs,←'nasin Tu li sin ale ona'('definition only'Ran)⍬
+execs,←('nanpa li 2',LF,'nasin Tu li sin ale ona')('definition keeps last value'Ran)2
+execs,←({_←atpl.Run'nanpa li 3' ⋄ atpl.Run ⍵}Try'nanpa')('run/fresh namespace each run'Expect)(⊂'error'),'name' 1
+execs,←({atpl.Execute ⍵}Try(,⊂'1 +')(,1)(,1))('run/apl syntax error is internal'Expect)(⊂'error'),'INTERNAL ERROR' 1
+execs,←({atpl.Compile ⍵}Try'nanpa li 1')('run/compile is the front'Expect)'value'(Tr'nanpa li 1')
+
 runs←Check¨cases,Variant¨latin		⍝ every latin case must also pass in glyphs.
-ok←table,examples,same,classes,layout,tokens,merges,maximal,checks,checked,translations,translated,runs
+ok←table,examples,same,classes,layout,tokens,merges,maximal,checks,checked,translations,translated,execs,runs
 Print(⍕+/ok),'/',(⍕≢ok),' passed'
 ⎕OFF(~∧/ok)				⍝ exit 1 on failure. ⎕OFF ~x exits 0.
