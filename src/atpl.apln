@@ -48,12 +48,13 @@
     Functions←' '(≠⊆⊢)'sin weka mute kipisi wawa awen suli lili sama sewi anpa insa'
     Functions,←' '(≠⊆⊢)'linja pona monsi alasa sijelo esun jo pana lukin sike pali'
 
+    Prepositions←'kepeken' 'lon' 'tawa'	⍝ words that start the second argument.
     WordClass←(,¨Classes)⍳Words					            ⍝ particles, ona, ni and nasin match their class.
     WordClass[⍸WordClass>≢Classes]←Classes⍳⊂'name'		    ⍝ other words are names.
     WordClass[⍸Words∊'wan' 'tu' 'luka']←Classes⍳⊂'number'	⍝ numerals.
     WordClass[⍸Words∊'ale' 'kama' 'ala']←Classes⍳⊂'modifier'	⍝ modifiers. merge decides if ala is zero.
     WordClass[⍸Words∊Functions]←Classes⍳⊂'function'		        ⍝ words with APL fragments.
-    WordClass[⍸Words∊'kepeken' 'lon' 'tawa']←Classes⍳⊂'prep'	⍝ prepositions.
+    WordClass[⍸Words∊Prepositions]←Classes⍳⊂'prep'				⍝ prepositions.
 
     LiteralClass←{				⍝ class of token ⍵ outside Words.
         ⍵≡,'.':Classes⍳⊂'dot'	⍝ sentence end.
@@ -140,9 +141,35 @@
     }
 
     Verbs←Functions,,∘' ala'¨'sama' 'sewi' 'anpa' 'insa'         		        ⍝ builtin functions with negated pairs.
-    Ambivalent←'weka' 'mute' 'kipisi' 'suli' 'lili' 'alasa' 'sijelo'	        ⍝ functions with both forms.
-    UnaryOnly←'linja' 'pona' 'monsi' 'esun'             				        ⍝ functions without a dyadic form.
-    Forms←(Verbs∊Ambivalent,UnaryOnly),[1.5]~Verbs∊UnaryOnly    		        ⍝ monadic and dyadic form of each verb.
+    Fragments←'' '+'				⍝ sin.
+    Fragments,←'-' '-'				⍝ weka.
+    Fragments,←'≢' '×'				⍝ mute.
+    Fragments,←'÷' '÷'				⍝ kipisi.
+    Fragments,←'' '*'				⍝ wawa.
+    Fragments,←'' '|⍨'				⍝ awen.
+    Fragments,←'⌈' '⌈'				⍝ suli.
+    Fragments,←'⌊' '⌊'				⍝ lili.
+    Fragments,←'' '='				⍝ sama.
+    Fragments,←'' '>'				⍝ sewi.
+    Fragments,←'' '<'				⍝ anpa.
+    Fragments,←'' '∊'				⍝ insa.
+    Fragments,←'⍳' ''				⍝ linja.
+    Fragments,←'{⍵[⍋⍵]}' ''			⍝ pona.
+    Fragments,←'⌽' ''				⍝ monsi.
+    Fragments,←'⍸' '/⍨'				⍝ alasa.
+    Fragments,←'⍴' '⍴⍨'				⍝ sijelo.
+    Fragments,←'⍉' ''				⍝ esun.
+    Fragments,←'' '↑⍨'				⍝ jo.
+    Fragments,←'' '↓⍨'				⍝ pana.
+    Fragments,←'' '⌷⍨∘⊂'			⍝ lukin.
+    Fragments,←'' '⌽⍨'				⍝ sike.
+    Fragments,←'' 'pali'			⍝ pali. Marks the dyadic form only, Command applies the function name.
+    Fragments,←'' '≠'				⍝ sama ala.
+    Fragments,←'' '≤'				⍝ sewi ala.
+    Fragments,←'' '≥'				⍝ anpa ala.
+    Fragments,←'' '~∊'				⍝ insa ala.
+    Fragments←(≢Verbs) 2⍴Fragments	⍝ monadic and dyadic columns.
+    Forms←0<≢¨Fragments				⍝ available forms of each verb.
 
     Grammar←{									                                ⍝ transition matrix and its distinguished states.
         num name fn mod li e la o pi en prep ona ni nasin dot colon unknown←⍵	⍝ columns in Classes order.
@@ -226,9 +253,11 @@
         ok←Forms[(Verbs⍳tok[i]),¨1+modified∨withPrep]		⍝ required unary or binary form.
         outer←(1↓tok,⊂'')∊⊂'ale'						    ⍝ positions followed by the outer product modifier.
         ref←(cls=nasin)∧next∊e la prep dot					⍝ function names with an empty tail.
-        pali←∨/(prev=o)∧tok∊⊂'pali'						    ⍝ pali is the command function.
-        bad←ref∧~pali∧prev=prep							    ⍝ only the whole phrase after pali's preposition may be a reference.
-        bad[i]←(~ok)∨withPrep∧modified∧~outer[i]			⍝ missing forms and invalid command modifiers.
+        pali←tok∊⊂'pali'							⍝ pali tokens.
+        named←(,nasin)≡(cls⍳prep)↓cls				⍝ one function name follows the preposition.
+        bad←ref∧~(∨/pali∧prev=o)∧prev=prep			⍝ only the whole phrase after pali's preposition may be a reference.
+        bad∨←pali∧(prev≠o)∨(next=mod)∨~named		⍝ pali follows o, takes no modifier and applies one function name.
+        bad[i]∨←(~ok)∨withPrep∧modified∧~outer[i]	⍝ missing forms and invalid command modifiers.
 
         ∨/bad:2 CheckError line[bad⍳1]						⍝ first function error.
         scope←∨\(cls=la)∨(nasin=⊃cls)∧cls=li				⍝ la or a function definition binds ona.
@@ -237,13 +266,95 @@
         1									                ⍝ valid sentence.
     }
 
-    Check←{							                        ⍝ merged columns ⍵ if every sentence is valid.
-        tok cls line←⍵						                ⍝ merged token columns.
-        groups←(line×cls≠⊃Classes⍳⊂'dot')⊆⍳≢cls			    ⍝ nonempty sentences between dots and line ends.
+    SentenceGroups←{				⍝ sentence indices for classes ⍺ and lines ⍵.
+        (⍵×⍺≠⊃Classes⍳⊂'dot')⊆⍳≢⍺	⍝ nonempty sentences between dots and line ends.
+    }
 
-        0=≢groups:⍵						                    ⍝ no sentences, nothing to check.
+    Check←{													⍝ merged columns ⍵ if every sentence is valid.
+        tok cls line←⍵										⍝ merged token columns.
+        groups←cls SentenceGroups line						⍝ nonempty sentences between dots and line ends.
+
+        0=≢groups:⍵											⍝ no sentences, nothing to check.
         _←{CheckSentence (tok[⍵])(cls[⍵])(line[⍵])}¨groups	⍝ sentences in source order.
-        ⍵							                        ⍝ original Merge result.
+        ⍵													⍝ original Merge result.
+    }
+
+    Class←{⊃Classes⍳⊂⍵}	⍝ index of class name ⍵.
+
+    Parens←{		⍝ parenthesized expression.
+        '(',⍵,')'	⍝ one pair of parentheses.
+    }
+
+    Head←{											⍝ verb with optional modifier ⍵, dyadic when ⍺.
+        modified←2=≢⍵								⍝ a modifier follows the verb.
+        f←Parens⊃Fragments[Verbs⍳1↑⍵;1+⍺∨modified]	⍝ the required form.
+        ~modified:f									⍝ plain verb.
+        ⍺:'∘.',f									⍝ outer product.
+        f,'/\⌿'[('ale' 'kama' 'ale anpa')⍳1↓⍵]		⍝ reduction, scan or column reduction.
+    }
+
+    Piece←{								⍝ fragment for token group ⍺ with classes ⍵.
+        (⊃⍵)=Class'ona':,'⍵'			⍝ bound argument.
+        (⊃⍵)=Class'en':,','				⍝ catenation.
+        (⊃⍵)=Class'function':0 Head ⍺	⍝ monadic or modified head.
+        ⊃⍺								⍝ identifier, number, ni or function name.
+    }
+
+    Phrase←{						⍝ APL expression for phrase tokens ⍺ with classes ⍵.
+        keep←⍵≠Class'pi'			⍝ pi emits nothing.
+        t c←keep∘/¨⍺ ⍵				⍝ tokens and classes that emit pieces.
+        g←(c≠Class'modifier')⊂⍳≢c	⍝ each token with its modifier.
+        ' ' Join{t[⍵]Piece c[⍵]}¨g	⍝ one space between pieces.
+    }
+
+    Objects←{							⍝ grouped command argument from tokens ⍺ with classes ⍵, each object led by e.
+        t c←⍺ ⍵							⍝ object tokens and classes.
+        g←1↓¨(c=Class'e')⊂⍳≢c			⍝ token positions of each object.
+        args←{Parens t[⍵]Phrase c[⍵]}¨g	⍝ each object binds as a unit.
+        1=≢args:⊃args					⍝ single object.
+        Parens ',' Join args			⍝ the entire catenation binds as a unit.
+    }
+
+    Command←{								⍝ command expression for tokens ⍺ with classes ⍵, without assignment to ni.
+        e←⍵⍳Class'e'						⍝ first object marker.
+        p←⍵⍳Class'prep'						⍝ preposition or end.
+        verb←⍺[1↓⍳e-1]						⍝ builtin with optional modifier.
+        k←(e-1)↓⍳p-1						⍝ positions of the objects.
+        a←⍺[k]Objects ⍵[k]					⍝ grouped direct objects.
+        'pali'≡⊃verb:(⊃⌽⍺),' ',a		⍝ named function applied to the objects.
+        f←(p≤≢⍵)Head verb					⍝ verb in its command form.
+        p>≢⍵:f,' ',a						⍝ monadic application.
+        a,' ',f,' ',Parens(p↓⍺)Phrase p↓⍵	⍝ dyadic application.
+    }
+
+    Body←{							⍝ expression for body tokens ⍺ with classes ⍵.
+        (⊃⍵)=Class'o':⍺ Command ⍵	⍝ command body.
+        ⍺ Phrase ⍵					⍝ noun phrase body.
+    }
+
+    Assignment←{								⍝ expression and value flag for li sentence tokens ⍺ with classes ⍵.
+        n←2+2×(Class'colon')∊⍵					⍝ subject and li, plus ni and colon.
+        expr←(n↓⍺)Body n↓⍵						⍝ right side in the current scope.
+        (⊃⍵)=Class'nasin':((⊃⍺),'←{',expr,'}')0	⍝ function definition.
+        ((⊃⍺),'←',expr)1						⍝ variable assignment.
+    }
+
+    TranslateSentence←{										⍝ expression and value flag for sentence tokens ⍺ with classes ⍵.
+        (Class'li')∊⍵:⍺ Assignment ⍵						⍝ assignment or definition.
+        la←⍵⍳Class'la'										⍝ context separator or end.
+        n←la×la≤≢⍵											⍝ tokens up to and including la.
+        expr←(n↓⍺)Body n↓⍵									⍝ command or phrase body.
+        pre←((Class'o')=⊃n↓⍵)/'ni←'							⍝ commands assign their result to ni.
+        n=0:(pre,expr)1										⍝ no la context.
+        (pre,'{',expr,'} ',Parens((n-1)↑⍺)Phrase(n-1)↑⍵)1	⍝ la binds the context to ⍵.
+    }
+
+    Translate←{											⍝ APL expressions, source lines and value flags.
+        tok cls line←⍵									⍝ checked token columns.
+        groups←cls SentenceGroups line					⍝ token indices of each sentence.
+        0=≢groups:(0⍴⊂'')⍬ ⍬							⍝ empty program.
+        rows←{tok[⍵]TranslateSentence cls[⍵]}¨groups	⍝ expression and flag per sentence.
+        (⊃¨rows)(line[⊃¨groups])(2⊃¨rows)				⍝ one vector per result column.
     }
 
     Run←{⎕SIGNAL 16}    ⍝ result of code ⍵. Errors: ⎕SIGNAL⊂('EN' n)('Message'(⍕line)),
