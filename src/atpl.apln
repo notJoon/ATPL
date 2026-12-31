@@ -1,380 +1,174 @@
 :Namespace atpl
     ⍝ sitelen pona words in UCSUR order from U+F1900. The last four are ni and sewi variants.
-    Words←' '(≠⊆⊢)'a akesi ala alasa ale anpa ante anu awen e en esun ijo ike ilo insa'
-    Words,←' '(≠⊆⊢)'jaki jan jelo jo kala kalama kama kasi ken kepeken kili kiwen ko'
-    Words,←' '(≠⊆⊢)'kon kule kulupu kute la lape laso lawa len lete li lili linja lipu'
-    Words,←' '(≠⊆⊢)'loje lon luka lukin lupa ma mama mani meli mi mije moku moli monsi'
-    Words,←' '(≠⊆⊢)'mu mun musi mute nanpa nasa nasin nena ni nimi noka o olin ona open'
-    Words,←' '(≠⊆⊢)'pakala pali palisa pan pana pi pilin pimeja pini pipi poka poki pona'
-    Words,←' '(≠⊆⊢)'pu sama seli selo seme sewi sijelo sike sin sina sinpin sitelen sona'
-    Words,←' '(≠⊆⊢)'soweli suli suno supa suwi tan taso tawa telo tenpo toki tomo tu unpa'
-    Words,←' '(≠⊆⊢)'uta utala walo wan waso wawa weka wile namako kin oko kipisi leko'
-    Words,←' '(≠⊆⊢)'monsuta tonsi jasima kijetesantakalu soko meso epiku kokosila lanpan'
-    Words,←' '(≠⊆⊢)'n misikeke ku ni ni ni sewi'
+    Words←' '(≠⊆⊢)∊(
+        'a akesi ala alasa ale anpa ante anu awen e en esun ijo ike ilo insa jaki jan jelo jo kala kalama kama '
+        'kasi ken kepeken kili kiwen ko kon kule kulupu kute la lape laso lawa len lete li lili linja lipu loje '
+        'lon luka lukin lupa ma mama mani meli mi mije moku moli monsi mu mun musi mute nanpa nasa nasin nena ni '
+        'nimi noka o olin ona open pakala pali palisa pan pana pi pilin pimeja pini pipi poka poki pona pu sama '
+        'seli selo seme sewi sijelo sike sin sina sinpin sitelen sona soweli suli suno supa suwi tan taso tawa '
+        'telo tenpo toki tomo tu unpa uta utala walo wan waso wawa weka wile namako kin oko kipisi leko monsuta '
+        'tonsi jasima kijetesantakalu soko meso epiku kokosila lanpan n misikeke ku ni ni ni sewi'
+    )
 
-    Latin←{				        ⍝ text of glyph ⍵.
-        n←(⎕UCS ⍵)-989440		⍝ offset from U+F1900.
-        n<≢Words:(⎕IO+n)⊃Words	⍝ word or ni/sewi variant.
-        n∊149 150:''			⍝ stacking and scaling joiners vanish.
-        n=156:'.'			    ⍝ middle dot ends a sentence.
-        n=157:':'			    ⍝ colon.
-        ⍵				        ⍝ other code points stay as they are.
-    }
-
-    Name←{				                    ⍝ name inside cartouche ⍵.
-        words←' '(≠⊆⊢)1↓¯1↓⍵.Match	        ⍝ words between the markers.
-        0=≢words:''			                ⍝ empty cartouche gives no name.
-        initials←⊃¨words                    ⍝ first letter of each word.
-        (1 ⎕C 1↑initials),⎕C 1↓initials	    ⍝ first letter upper, rest lower case.
-    }
-
-    Normalize←{				                            ⍝ normalized code ⍵.
-        s←('#[^\n]*' '[\t\r]'⎕R'' ' '⍠'Mode' 'D'),⍵		⍝ comments go, tabs and CR become blanks.
-        glyph←'[',(⎕UCS 989440),'-',(⎕UCS 989695),']'	⍝ any code point in the sitelen pona block.
-        s←glyph ⎕R{' ',(Latin ⊃⍵.Match),' '}⊢s			⍝ each glyph becomes its text, padded.
-        open close←⎕UCS 989584 989585				    ⍝ cartouche start and end.
-        cartouche←open,'[ A-Za-z]*',close			    ⍝ a cartouche holding only words.
-        s←cartouche ⎕R Name⊢s					        ⍝ cartouche becomes a name. Broken ones keep markers.
-        s←':|\.(?!\d)'⎕R' & '⊢s					        ⍝ colon and sentence end become tokens, not decimals.
-
-        ('(?<![^\n]) +| +(?![^\n])' ' +'⎕R'' ' '⍠'Mode' 'D')s	⍝ trim lines, one blank between tokens. LF stay for line numbers.
-    }
+    Glyphs←' '∘,¨,∘' '¨'.' ':' '' ''@157 158 150 151⊢Words@(⍳≢Words)⊢,¨⎕UCS 989439+⍳256	        ⍝ glyph text from U+F1900.
+    Strip←('#.*'⎕R'')∘(' '@(∊∘(⎕UCS 9 13)))	                                                     ⍝ drop comments, tabs and CR.
+    UnGlyph←{∊(Glyphs[m/n])@(⍸m←(n←(⎕UCS ⍵)-989439)∊⍳256)⊢,¨⍵}	                                ⍝ glyphs to padded text.
+    Cart←((⎕UCS 989584),'[ A-Za-z]*',⎕UCS 989585)⎕R{1 ⎕C@(⍳1⌊≢i)⊢⎕C i←⊃¨' '(≠⊆⊢)1↓¯1↓⍵.Match}	⍝ cartouche to name.
+    Normalize←('^ +| +$' ' +'⎕R'' ' ')∘(':|\.(?!\d)'⎕R' & ')∘Cart∘UnGlyph∘Strip∘,           	⍝ normalized code ⍵.
 
     ⍝ token classes. Each particle is its own column of the grammar automaton.
-    Classes←'number' 'name' 'function' 'modifier' 'li' 'e' 'la' 'o' 'pi' 'en'
-    Classes,←'prep' 'ona' 'ni' 'nasin' 'dot' 'colon' 'unknown'
+    Classes←'number' 'name' 'function' 'modifier' 'li' 'e' 'la' 'o' 'pi' 'en' 'prep' 'ona' 'ni' 'nasin' 'dot' 'colon' 'unknown'
+    (NUM NAME FN MOD LI E LA O PI EN PREP ONA NI NASIN DOT COLON UNK)←⍳≢Classes
 
     ⍝ words that name APL functions.
-    Functions←' '(≠⊆⊢)'sin weka mute kipisi wawa awen suli lili sama sewi anpa insa'
-    Functions,←' '(≠⊆⊢)'linja pona monsi alasa sijelo esun jo pana lukin sike pali'
+    Functions←' '(≠⊆⊢)'sin weka mute kipisi wawa awen suli lili sama sewi anpa insa linja pona monsi alasa sijelo esun jo pana lukin sike pali'
 
-    Prepositions←'kepeken' 'lon' 'tawa'	⍝ words that start the second argument.
-    WordClass←(,¨Classes)⍳Words					            ⍝ particles, ona, ni and nasin match their class.
-    WordClass[⍸WordClass>≢Classes]←Classes⍳⊂'name'		    ⍝ other words are names.
-    WordClass[⍸Words∊'wan' 'tu' 'luka']←Classes⍳⊂'number'	⍝ numerals.
-    WordClass[⍸Words∊'ale' 'kama' 'ala']←Classes⍳⊂'modifier'	⍝ modifiers. merge decides if ala is zero.
-    WordClass[⍸Words∊Functions]←Classes⍳⊂'function'		        ⍝ words with APL fragments.
-    WordClass[⍸Words∊Prepositions]←Classes⍳⊂'prep'				⍝ prepositions.
+    NW Negs←('wan' 'tu' 'luka')('sama' 'sewi' 'anpa' 'insa')	              ⍝ numerals and negatable verbs.
+    Vocab←Words,,¨'.:'										                  ⍝ fixed tokens.
+    Sets←NW Functions('ale' 'kama' 'ala')('kepeken' 'lon' 'tawa')	          ⍝ non-name word groups.
 
-    LiteralClass←{				⍝ class of token ⍵ outside Words.
-        ⍵≡,'.':Classes⍳⊂'dot'	⍝ sentence end.
-        ⍵≡,':':Classes⍳⊂'colon'	⍝ colon.
+    VocabCls←(NAME@(0∘=)((1+≢Classes)|(,¨Classes)⍳Words)+NUM FN MOD PREP+.×↑(⊂Words)∊¨Sets),DOT COLON
+    LitCls←{(NUM NAME UNK)[1+('^-?\d+(\.\d+)?$' '^[A-Z][a-z]*$' '^.*$')⎕S{⍵.PatternNum}⊢⍵]}
 
-        ≢'\A-?\d+(\.\d+)?\z'⎕S 0⊢⍵:Classes⍳⊂'number'	⍝ integer or decimal.
-        ≢'\A[A-Z][a-z]*\z'⎕S 0⊢⍵:Classes⍳⊂'name'	    ⍝ proper name.
-
-        Classes⍳⊂'unknown'      ⍝ unrecognized token.
+    Tokenize←{													⍝ tokens, classes and lines of ⍵.
+        w←~(t←,⍵)∊' ',lf←⎕UCS 10								⍝ token characters.
+        tok←w⊆t													⍝ one string per token.
+        c←(VocabCls,0)[Vocab⍳tok]								⍝ word classes, zero outside Vocab.
+        tok((LitCls(c=0)/tok)@(⍸c=0)⊢c)((w>¯1↓0,w)/1++\t=lf)	⍝ classes and source lines.
     }
 
-    Tokenize←{					            ⍝ tokens, classes and line numbers of normal form ⍵.
-        text←,⍵					            ⍝ source characters.
-        lf←⎕UCS 10				            ⍝ line separator.
-        word←~text∊' ',lf			        ⍝ characters within tokens.
-        tok←word⊆text				        ⍝ one string per token.
-        start←word>¯1↓0,word		       	⍝ first character of each token.
-        line←start/1++\text=lf			    ⍝ source line at each token start.
-        cls←(WordClass,0)[Words⍳tok]		⍝ word classes, zero for tokens outside Words.
-        other←⍸cls=0				        ⍝ positions of tokens outside Words.
-        cls[other]←LiteralClass¨tok[other]	⍝ classes of the remaining tokens.
-        tok cls line				        ⍝ one class and line number per token.
+    Join←{1↓∊⍺,¨⍵}										⍝ strings ⍵ separated by ⍺.
+    Sh←¯1↓0,⊢											⍝ mask shifted right.
+    Runs←{t c l←⍵ ⋄ s←~⍺∧l=Sh l ⋄ (⍺⍺¨s⊂t)(s/c)(s/l)}	 ⍝ merge runs with continuations ⍺.
+    SumRun←{(1+(⊂⊃⍵)∊NW)⊃(⊃⍵)(,⍕+/1 2 5 0[NW⍳⍵])}		⍝ decimal sum of a numeral run.
+
+    MergePairs←{													⍝ negated verbs and ale anpa.
+        neg←(t∊⊂'ala')∧Sh(t←⊃⍵)∊Negs								⍝ ala after negatable verb.
+        (neg∨(t∊⊂'anpa')∧(Sh t∊⊂'ale')∧~1↓neg,0)(' '∘Join Runs)⍵	⍝ pairs bind before ale anpa.
     }
 
-    Join←{  	    ⍝ token strings ⍵ separated by ⍺.
-        1↓∊⍺,¨⍵		⍝ one separator between tokens.
+    MergeNumbers←{												⍝ numeral sums and numeric vectors.
+        t c l←⍵													⍝ token columns.
+        z←t∊⊂'ala'												⍝ unpaired ala.
+        w←t∊NW													⍝ additive numerals.
+        t c l←(w∧Sh w)(SumRun Runs)((⊂,'0')@(⍸z)⊢t)(c-3×z)l		⍝ one integer per numeral run.
+        (n∧Sh n)(' '∘Join Runs)(('-'⎕R'¯')@(⍸n←c=NUM)⊢t)c l		⍝ APL sign and vector spaces.
     }
 
-    MergeRuns←{     			    	⍝ text from ⍺⍺ for runs with continuations ⍺.
-        tok cls line←⍵  		    	⍝ token columns.
-        start←~⍺∧line=¯1↓0,line 		⍝ run starts include every change of line.
-        text←⍺⍺¨start⊂tok       		⍝ one string per run.
-        text (start/cls) (start/line)	⍝ class and line of each first token.
+    MergeNames←{														⍝ function and variable names.
+        t c l←⍵															⍝ token columns.
+        cap←(c=NAME)∧(⊃¨t)∊⎕A											⍝ proper names.
+        low←(c=NAME)∧~cap												⍝ common names.
+        cont←(l=Sh l)∧(cap∧Sh c∊NAME NASIN)∨low∧Sh low					⍝ same-line continuations.
+        var←(c=NAME)∧~cont												⍝ variable starts.
+        fn←(c=NASIN)∧1↓cont,0											⍝ nasin before proper name.
+        cont('_'∘Join Runs)(('' 'V_' 'F'[1+var+2×fn]),¨(5×fn)↓¨t)c l	⍝ underscore-joined identifiers.
     }
 
-    MergePairs←{				        	        ⍝ negated functions and the ale anpa modifier.
-        tok cls line←⍵				            	⍝ token columns.
-        prev←¯1↓0,tok∊'sama' 'sewi' 'anpa' 'insa'	⍝ functions that take ala.
-        neg←prev∧tok∊⊂'ala'				            ⍝ ala after one of those functions.
-        pairs←neg (' '∘Join MergeRuns) ⍵		    ⍝ negated functions keep their words.
-        tok cls line←pairs				            ⍝ tokens after negation.
-        down←(tok∊⊂'anpa')∧¯1↓0,tok∊⊂'ale'		    ⍝ anpa after ale.
-        down (' '∘Join MergeRuns) pairs			    ⍝ ale anpa keeps the class of ale.
+    Merge←MergeNames∘MergeNumbers∘MergePairs	⍝ pairs bind before numbers and names.
+
+    Verbs←Functions,,∘' ala'¨Negs	⍝ builtin functions with negated pairs.
+    Fragments←~∘'_'¨27 2⍴' '(≠⊆⊢)'_ + - - ≢ × ÷ ÷ _ * _ |⍨ ⌈ ⌈ ⌊ ⌊ _ = _ > _ < _ ∊ ⍳ _ {⍵[⍋⍵]} _ ⌽ _ ⍸ /⍨ ⍴ ⍴⍨ ⍉ _ _ ↑⍨ _ ↓⍨ _ ⌷⍨∘⊂ _ ⌽⍨ _ pali _ ≠ _ ≤ _ ≥ _ ~∊'	⍝ monadic and dyadic forms.
+    Forms←(0<≢¨Fragments)⍪1 1		⍝ available forms of each verb.
+
+    Grammar←{								⍝ state maps and accepting states.
+        p h t u a d←↓10+6 3⍴⍳18				⍝ phrase states in three contexts.
+        M←28 17⍴1							⍝ absorbing error state 1.
+        M[a;NUM NAME ONA NI]←⍉4 3⍴d			⍝ operand completes list.
+        M[d;EN]←a							⍝ en requires another operand.
+        M[t;]←M[a;]							⍝ head takes operands directly.
+        M[t;PI]←p							⍝ pi starts a subphrase.
+        M[h,u;]←M[t,t;]						⍝ heads share tail transitions.
+        M[h;MOD]←t							⍝ optional modifier before tail.
+        M[p;]←M[a;]							⍝ phrase starting with operand.
+        M[p;FN NASIN]←h,⍤0⊢u				⍝ builtin and user heads.
+        M[20 26;LA]←7						⍝ initial phrase before la.
+        M[22 28;E PREP]←2 2⍴13 12			⍝ next object or preposition.
+        M[1+⍳6;]←M[11 26 20 12 27 12;]		⍝ sentence start and rhs rows.
+        M[(2 2 2 3 4 5 6 7 8 9 9 10),¨NAME NASIN O LI LI NI COLON O FN MOD E E]←3 4 8 5 5 6 7 8 9 10 13 13	⍝ particles.
+        (↓⍉M)(3 4 6,u,d)					⍝ per-class maps and final states.
     }
 
-    MergeNumbers←{			    			⍝ numeral sums and numeric vectors.
-        tok cls line←⍵
-        number←⊃Classes⍳⊂'number'
-        zero←⍸tok∊⊂'ala'					⍝ unpaired ala.
+    (DFA Accept)←Grammar⍬
 
-        tok[zero]←⊂,'0'						⍝ literal zero.
-        cls[zero]←number					⍝ zero is a number.
-        words←'wan' 'tu' 'luka'				⍝ additive numerals.
-        numeral←tok∊words					⍝ tokens in a numeral sum.
+    Sig←{⎕SIGNAL⊂('EN'⍺)('Message'(⍕⍵))}	⍝ signal error ⍺ at line ⍵.
 
-        sum←{   							⍝ decimal text of a numeral run.
-            ~(1↑⍵)∊words:⊃⍵					⍝ other tokens keep their text.
-            ⍕+/1 2 5[words⍳⍵]				⍝ sum of the numeral values.
-        }
-
-        adj←numeral∧¯1↓0,numeral				            ⍝ adjacent numeral words.
-        tok cls line←adj (sum MergeRuns) tok cls line		⍝ one integer per numeral run.
-        num←cls=number						                ⍝ tokens in a numeric vector.
-        i←⍸num							                    ⍝ positions of numeric literals.
-
-        tok[i]←('-'⎕R'¯')¨tok[i]				            ⍝ APL sign with original digits.
-        (num∧¯1↓0,num) (' '∘Join MergeRuns) tok cls line	⍝ space between vector elements.
+    SentErr←{																⍝ error code of sentence ⍺ ⍵.
+        prev←¯1↓DOT,⍵														⍝ preceding class.
+        next←1↓⍵,DOT														⍝ following class.
+        mod←next=MOD														⍝ modified verbs.
+        wp←(prev=O)∧PREP∊⍵													⍝ command verb with prep.
+        pali←⍺∊⊂'pali'														⍝ pali tokens.
+        fbad←(⍵=FN)∧(~Forms[(Verbs⍳⍺),¨1+mod∨wp])∨wp∧mod∧~(1↓⍺,⊂'')∊⊂'ale'	⍝ invalid verb form.
+        rbad←(⍵=NASIN)∧(next∊E LA PREP DOT)∧(prev≠PREP)∨~∨/pali∧prev=O		⍝ bare nasin outside pali.
+        pbad←pali∧(prev≠O)∨mod∨(,NASIN)≢(⍵⍳PREP)↓⍵							⍝ malformed pali command.
+        syn←(~Accept∊⍨⊃⊃⍨/(DFA[⌽⍵]),2)∨∨/fbad∨rbad∨pbad						⍝ grammar or verb error.
+        free←∨/(⍵=ONA)∧~∨\(⍵=LA)∨(⍵=LI)∧NASIN=⊃⍵							⍝ unbound ona.
+        (2×syn)+6×free∧~syn													⍝ syntax 2 or name 6.
     }
 
-    MergeNames←{									⍝ function and variable identifiers.
-        tok cls line←⍵								⍝ token columns.
-        name nasin←Classes⍳'name' 'nasin'			⍝ identifier classes.
-        cap←(cls=name)∧(⊃¨tok)∊⎕A					⍝ proper names.
-        low←(cls=name)∧~cap							⍝ common names.
-        cont←(cap∧¯1↓0,cls∊name nasin)∨low∧¯1↓0,low	⍝ words continuing an identifier.
-        cont←cont∧line=¯1↓0,line					⍝ continuations on the same line.
-        var←⍸(cls=name)∧~cont						⍝ first word of each variable name.
-        fn←⍸(cls=nasin)∧1↓cont,0					⍝ nasin with a following name.
-        tok[var]←'V_'∘,¨tok[var]					⍝ variable prefix.
-        tok[fn]←⊂,'F'								⍝ function prefix before the separator.
-        cont ('_'∘Join MergeRuns) tok cls line		⍝ identifier words separated by underscores.
+    Check←{														⍝ merged columns ⍵ if valid.
+        t c l←⍵													⍝ merged token columns.
+        k←c+(UNK-c)×((c=NASIN)∧'F'≠⊃¨t)∨(c=NAME)∧(⊃¨2↓¨t)∊⎕A	⍝ invalid identifiers.
+        p←l×k≠DOT												⍝ sentence partition.
+        i←(0<e←(p⊆t)SentErr¨p⊆k)⍳1								⍝ first failing sentence.
+        i≤≢e:(i⊃e)Sig⊃i⊃p⊆l										⍝ report source line.
+        ⍵														⍝ original Merge result.
     }
 
-    Merge←{			                    		⍝ merged tokens, classes and source lines.
-        MergeNames MergeNumbers MergePairs ⍵	⍝ pairs bind before numbers and names.
+    Parens←{'(',⍵,')'}	⍝ parenthesized expression.
+    Head←{((⍺∧2=≢⍵)/'∘.'),(Parens⊃(Fragments⍪'' '')[Verbs⍳1↑⍵;1+⍺∨2=≢⍵]),(~⍺)/'/\⌿ '['ale' 'kama' 'ale anpa'⍳1↓⍵]}	⍝ verb head.
+
+    Phrase←{											⍝ expression for phrase ⍺ ⍵.
+        t c←(⍵≠PI)∘/¨⍺ ⍵								⍝ pi emits nothing.
+        t←(,¨',⍵'[1+ONA=m/c])@(⍸m←c∊EN ONA)⊢t			⍝ catenation and bound ⍵.
+        ' 'Join⊃¨(⊂∘(0∘Head)¨@(⍸m/c=FN))(m←c≠MOD)⊂t		⍝ space-separated pieces.
     }
 
-    Verbs←Functions,,∘' ala'¨'sama' 'sewi' 'anpa' 'insa'         		        ⍝ builtin functions with negated pairs.
-    Fragments←'' '+'				⍝ sin.
-    Fragments,←'-' '-'				⍝ weka.
-    Fragments,←'≢' '×'				⍝ mute.
-    Fragments,←'÷' '÷'				⍝ kipisi.
-    Fragments,←'' '*'				⍝ wawa.
-    Fragments,←'' '|⍨'				⍝ awen.
-    Fragments,←'⌈' '⌈'				⍝ suli.
-    Fragments,←'⌊' '⌊'				⍝ lili.
-    Fragments,←'' '='				⍝ sama.
-    Fragments,←'' '>'				⍝ sewi.
-    Fragments,←'' '<'				⍝ anpa.
-    Fragments,←'' '∊'				⍝ insa.
-    Fragments,←'⍳' ''				⍝ linja.
-    Fragments,←'{⍵[⍋⍵]}' ''			⍝ pona.
-    Fragments,←'⌽' ''				⍝ monsi.
-    Fragments,←'⍸' '/⍨'				⍝ alasa.
-    Fragments,←'⍴' '⍴⍨'				⍝ sijelo.
-    Fragments,←'⍉' ''				⍝ esun.
-    Fragments,←'' '↑⍨'				⍝ jo.
-    Fragments,←'' '↓⍨'				⍝ pana.
-    Fragments,←'' '⌷⍨∘⊂'			⍝ lukin.
-    Fragments,←'' '⌽⍨'				⍝ sike.
-    Fragments,←'' 'pali'			⍝ pali. Marks the dyadic form only, Command applies the function name.
-    Fragments,←'' '≠'				⍝ sama ala.
-    Fragments,←'' '≤'				⍝ sewi ala.
-    Fragments,←'' '≥'				⍝ anpa ala.
-    Fragments,←'' '~∊'				⍝ insa ala.
-    Fragments←(≢Verbs) 2⍴Fragments	⍝ monadic and dyadic columns.
-    Forms←0<≢¨Fragments				⍝ available forms of each verb.
-
-    Grammar←{									                                ⍝ transition matrix and its distinguished states.
-        num name fn mod li e la o pi en prep ona ni nasin dot colon unknown←⍵	⍝ columns in Classes order.
-        err start subject named rhs rhsNi body cmd verb needE←⍳10	        	⍝ sentence and command states.
-        phrase head tail user operand done←↓10+6 3⍴⍳18				            ⍝ phrase states before la, at the end, and after e.
-
-        T←(⊃⌽done)(≢⍵)⍴err							                            ⍝ missing transitions enter the error state.
-        args←num name ona ni						                        	⍝ operand classes.
-
-        T[operand;args]←done∘.⊣args					                           	⍝ an operand completes the list.
-        T[done;en]←operand						                               	⍝ en requires another operand.
-        T[tail;]←T[operand;]						                        	⍝ a head can take operands directly.
-        T[tail;pi]←phrase						                            	⍝ pi starts a phrase in the same context.
-        T[head;]←T[tail;]						                            	⍝ a builtin head can take its tail.
-        T[head;mod]←tail					                            		⍝ one modifier may precede the tail.
-        T[user;]←T[tail;]						                            	⍝ a user function takes a tail or stands alone.
-
-        T[(1⊃done)(1⊃user);la]←body					                        	⍝ an initial phrase can introduce a body.
-        T[(3⊃done)(3⊃user);e]←3⊃phrase					                    	⍝ another command object.
-        T[(3⊃done)(3⊃user);prep]←2⊃phrase				                    	⍝ final prepositional phrase.
-
-        T[phrase;]←T[operand;]							                        ⍝ a phrase may start with an operand.
-        T[phrase;fn]←head						                            	⍝ builtin function heads.
-        T[phrase;nasin]←user						                        	⍝ user function heads.
-
-        T[start;]←T[1⊃phrase;]							                        ⍝ initial phrase.
-        T[start;name nasin]←subject named				                    	⍝ possible assignment targets.
-
-        T[subject;]←T[1⊃done;]							                        ⍝ an initial variable is also an operand.
-        T[named;]←T[1⊃user;]						                        	⍝ an initial function name is also a head.
-
-        T[subject named;li]←rhs						                        	⍝ assignment or definition.
-        T[rhs;]←T[2⊃phrase;]					                        		⍝ ordinary right side.
-
-        T[rhs;ni]←rhsNi							                            	⍝ ni immediately after li.
-        T[rhsNi;]←T[2⊃done;]					                        		⍝ ni can be an ordinary operand.
-
-        T[rhsNi;colon]←body					                            		⍝ a colon introduces a body.
-        T[body;]←T[2⊃phrase;]					                           		⍝ a body may be a final phrase.
-        T[start body;o]←cmd						                            	⍝ a command starts with o.
-        T[cmd;fn]←verb							                            	⍝ a command requires a builtin function.
-
-        T[verb;mod]←needE						                            	⍝ optional command modifier.
-        T[verb needE;e]←3⊃phrase					                        	⍝ first command object.
-
-        T (subject named rhsNi,user,done) start err				                ⍝ table, accepting states
-                                                                                ⍝ initial state and error state.
+    Objects←{								⍝ grouped command objects ⍺ ⍵.
+        a←((⍵≠E)⊆⍺)(Parens⍤Phrase¨)(⍵≠E)⊆⍵	⍝ each object binds as a unit.
+        ((1<≢a)/'('),(','Join a),(1<≢a)/')'	⍝ catenated objects bind as one.
     }
 
-    (T Accept Start Error)←Grammar ⍳≢Classes
-
-    CheckError←{
-        ⎕SIGNAL⊂('EN' ⍺)('Message'(⍕⍵))
+    Command←{														⍝ command expression for ⍺ ⍵.
+        e p←⍵⍳E PREP												⍝ first e and prep or end.
+        v←1↓(e-1)↑⍺													⍝ verb with optional modifier.
+        a←((e-1)↓(p-1)↑⍺)Objects(e-1)↓(p-1)↑⍵						⍝ grouped direct objects.
+        f←(1+pali←'pali'≡⊃v)⊃((d←p≤≢⍵)Head v)(⊃⌽⍺)					⍝ verb or applied function.
+        (1+d∧~pali)⊃(f,' ',a)(a,' ',f,' ',Parens(p↓⍺)Phrase p↓⍵)	⍝ monadic/pali or dyadic call.
     }
 
-    CheckSentence←{							       	⍝ grammar, function forms and ona scope of one sentence.
-        tok cls line←⍵								⍝ merged token columns.
+    Body←{O=⊃⍵:⍺ Command ⍵ ⋄ ⍺ Phrase ⍵}	⍝ command or noun phrase body.
 
-        ⍝ classes used by the checks.
-        fn mod li e la o←Classes⍳'function' 'modifier' 'li' 'e' 'la' 'o'
-        prep ona nasin dot unknown name←Classes⍳'prep' 'ona' 'nasin' 'dot' 'unknown' 'name'
-
-        i←⍸cls=nasin							        	⍝ possible user function names.
-        cls[(~'F_'∘≡¨2↑¨tok[i])/i]←unknown					⍝ nasin without an identifier is invalid.
-        i←⍸cls=name											⍝ variable names.
-        cls[(⎕A∊⍨3⊃¨tok[i])/i]←unknown						⍝ a variable cannot start with a proper name.
-        step←{								            	⍝ state after token ⍺ from state ⍵.
-            q←T[⍵;cls[⍺]]							        ⍝ transition for this token.
-            q=Error:2 CheckError line[⍺]					⍝ first invalid transition.
-            q									            ⍝ next state.
-        }
-
-        end←step/(⌽⍳≢cls),Start							    ⍝ reversed indices put the first token next to Start.
-        ~end∊Accept:2 CheckError ⊃⌽line						⍝ incomplete sentence.
-
-        prev←¯1↓dot,cls								        ⍝ preceding class at each token.
-        next←1↓cls,dot								        ⍝ following class at each token.
-
-        i←⍸cls=fn								            ⍝ builtin functions in source order.
-        modified←next[i]=mod						    	⍝ functions with modifiers.
-        withPrep←(prev[i]=o)∧prep∊cls						⍝ command function with a preposition.
-
-        ok←Forms[(Verbs⍳tok[i]),¨1+modified∨withPrep]		⍝ required unary or binary form.
-        outer←(1↓tok,⊂'')∊⊂'ale'						    ⍝ positions followed by the outer product modifier.
-        ref←(cls=nasin)∧next∊e la prep dot					⍝ function names with an empty tail.
-        pali←tok∊⊂'pali'							⍝ pali tokens.
-        named←(,nasin)≡(cls⍳prep)↓cls				⍝ one function name follows the preposition.
-        bad←ref∧~(∨/pali∧prev=o)∧prev=prep			⍝ only the whole phrase after pali's preposition may be a reference.
-        bad∨←pali∧(prev≠o)∨(next=mod)∨~named		⍝ pali follows o, takes no modifier and applies one function name.
-        bad[i]∨←(~ok)∨withPrep∧modified∧~outer[i]	⍝ missing forms and invalid command modifiers.
-
-        ∨/bad:2 CheckError line[bad⍳1]						⍝ first function error.
-        scope←∨\(cls=la)∨(nasin=⊃cls)∧cls=li				⍝ la or a function definition binds ona.
-        free←(cls=ona)∧~scope							    ⍝ unbound occurrences of ona.
-        ∨/free:6 CheckError line[free⍳1]					⍝ first unbound ona.
-        1									                ⍝ valid sentence.
+    Stmt←{														⍝ statement and value flag for ⍺ ⍵.
+        li la←LI LA∊⍵											⍝ assignment and context flags.
+        fn←li∧NASIN=⊃⍵											⍝ function definition flag.
+        n←(li×2+2×COLON∊⍵)+la×⍵⍳LA								⍝ prefix tokens before body.
+        pre←((1+li)⊃(((O=⊃n↓⍵)/'ni←')((⊃⍺),'←'))),(b←la∨fn)/'{'	⍝ target binding and brace.
+        suf←(b/'}'),la/' ',Parens((la×n-1)↑⍺)Phrase(la×n-1)↑⍵	⍝ closing brace and la arg.
+        (pre,((n↓⍺)Body n↓⍵),suf)(~fn)							⍝ expression and value flag.
     }
 
-    SentenceGroups←{				⍝ sentence indices for classes ⍺ and lines ⍵.
-        (⍵×⍺≠⊃Classes⍳⊂'dot')⊆⍳≢⍺	⍝ nonempty sentences between dots and line ends.
+    Translate←{				⍝ APL expressions, lines and flags.
+        t c l←⍵				⍝ checked token columns.
+        p←l×c≠DOT			⍝ sentence partition.
+        r←(p⊆t)Stmt¨p⊆c		⍝ statement and flag per sentence.
+        (⊃¨r)(⊃¨p⊆l)(2⊃¨r)	⍝ one vector per result column.
     }
 
-    Check←{													⍝ merged columns ⍵ if every sentence is valid.
-        tok cls line←⍵										⍝ merged token columns.
-        groups←cls SentenceGroups line						⍝ nonempty sentences between dots and line ends.
+    Compile←Translate∘Check∘Merge∘Tokenize∘Normalize	⍝ translated statements, lines and flags.
 
-        0=≢groups:⍵											⍝ no sentences, nothing to check.
-        _←{CheckSentence (tok[⍵])(cls[⍵])(line[⍵])}¨groups	⍝ sentences in source order.
-        ⍵													⍝ original Merge result.
-    }
-
-    Class←{⊃Classes⍳⊂⍵} 	⍝ index of class name ⍵.
-
-    Parens←{		        ⍝ parenthesized expression.
-        '(',⍵,')'	        ⍝ one pair of parentheses.
-    }
-
-    Head←{											⍝ verb with optional modifier ⍵, dyadic when ⍺.
-        modified←2=≢⍵								⍝ a modifier follows the verb.
-        f←Parens⊃Fragments[Verbs⍳1↑⍵;1+⍺∨modified]	⍝ the required form.
-        ~modified:f									⍝ plain verb.
-        ⍺:'∘.',f									⍝ outer product.
-        f,'/\⌿'[('ale' 'kama' 'ale anpa')⍳1↓⍵]		⍝ reduction, scan or column reduction.
-    }
-
-    Piece←{								⍝ fragment for token group ⍺ with classes ⍵.
-        (⊃⍵)=Class'ona':,'⍵'			⍝ bound argument.
-        (⊃⍵)=Class'en':,','				⍝ catenation.
-        (⊃⍵)=Class'function':0 Head ⍺	⍝ monadic or modified head.
-        ⊃⍺								⍝ identifier, number, ni or function name.
-    }
-
-    Phrase←{						⍝ APL expression for phrase tokens ⍺ with classes ⍵.
-        keep←⍵≠Class'pi'			⍝ pi emits nothing.
-        t c←keep∘/¨⍺ ⍵				⍝ tokens and classes that emit pieces.
-        g←(c≠Class'modifier')⊂⍳≢c	⍝ each token with its modifier.
-        ' ' Join{t[⍵]Piece c[⍵]}¨g	⍝ one space between pieces.
-    }
-
-    Objects←{							⍝ grouped command argument from tokens ⍺ with classes ⍵, each object led by e.
-        t c←⍺ ⍵							⍝ object tokens and classes.
-        g←1↓¨(c=Class'e')⊂⍳≢c			⍝ token positions of each object.
-        args←{Parens t[⍵]Phrase c[⍵]}¨g	⍝ each object binds as a unit.
-        1=≢args:⊃args					⍝ single object.
-        Parens ',' Join args			⍝ the entire catenation binds as a unit.
-    }
-
-    Command←{								⍝ command expression for tokens ⍺ with classes ⍵, without assignment to ni.
-        e←⍵⍳Class'e'						⍝ first object marker.
-        p←⍵⍳Class'prep'						⍝ preposition or end.
-        verb←⍺[1↓⍳e-1]						⍝ builtin with optional modifier.
-        k←(e-1)↓⍳p-1						⍝ positions of the objects.
-        a←⍺[k]Objects ⍵[k]					⍝ grouped direct objects.
-        'pali'≡⊃verb:(⊃⌽⍺),' ',a		⍝ named function applied to the objects.
-        f←(p≤≢⍵)Head verb					⍝ verb in its command form.
-        p>≢⍵:f,' ',a						⍝ monadic application.
-        a,' ',f,' ',Parens(p↓⍺)Phrase p↓⍵	⍝ dyadic application.
-    }
-
-    Body←{							⍝ expression for body tokens ⍺ with classes ⍵.
-        (⊃⍵)=Class'o':⍺ Command ⍵	⍝ command body.
-        ⍺ Phrase ⍵					⍝ noun phrase body.
-    }
-
-    Assignment←{								⍝ expression and value flag for li sentence tokens ⍺ with classes ⍵.
-        n←2+2×(Class'colon')∊⍵					⍝ subject and li, plus ni and colon.
-        expr←(n↓⍺)Body n↓⍵						⍝ right side in the current scope.
-        (⊃⍵)=Class'nasin':((⊃⍺),'←{',expr,'}')0	⍝ function definition.
-        ((⊃⍺),'←',expr)1						⍝ variable assignment.
-    }
-
-    TranslateSentence←{										⍝ expression and value flag for sentence tokens ⍺ with classes ⍵.
-        (Class'li')∊⍵:⍺ Assignment ⍵						⍝ assignment or definition.
-        la←⍵⍳Class'la'										⍝ context separator or end.
-        n←la×la≤≢⍵											⍝ tokens up to and including la.
-        expr←(n↓⍺)Body n↓⍵									⍝ command or phrase body.
-        pre←((Class'o')=⊃n↓⍵)/'ni←'							⍝ commands assign their result to ni.
-        n=0:(pre,expr)1										⍝ no la context.
-        (pre,'{',expr,'} ',Parens((n-1)↑⍺)Phrase(n-1)↑⍵)1	⍝ la binds the context to ⍵.
-    }
-
-    Translate←{											⍝ APL expressions, source lines and value flags.
-        tok cls line←⍵									⍝ checked token columns.
-        groups←cls SentenceGroups line					⍝ token indices of each sentence.
-        0=≢groups:(0⍴⊂'')⍬ ⍬							⍝ empty program.
-        rows←{tok[⍵]TranslateSentence cls[⍵]}¨groups	⍝ expression and flag per sentence.
-        (⊃¨rows)(line[⊃¨groups])(2⊃¨rows)				⍝ one vector per result column.
-    }
-
-    Compile←Translate∘Check∘Merge∘Tokenize∘Normalize	⍝ translated statements, source lines and value flags.
-
-    Execute←{																⍝ last value of the translated program ⍵.
-        apl line value←⍵													⍝ statement columns from Translate.
+    Execute←{																⍝ last value of translated program ⍵.
+        apl line val←⍵														⍝ statement columns from Translate.
         ns←⎕NS''															⍝ private namespace for this program.
         ns.⎕IO←1															⍝ ATPL indices start at one.
 
-        step←{																⍝ value after statement ⍺, given the previous value ⍵.
+        step←{																⍝ value after statement ⍺ from ⍵.
             2::⎕SIGNAL⊂('EN' 99)('EM' 'INTERNAL ERROR')('Message'(⍕⍺⊃line))	⍝ invalid APL from Translate.
-            0::⎕DMX.EN CheckError ⍺⊃line									⍝ execution error at the source line.
-            ⍺⊃value:ns⍎⍺⊃apl												⍝ statement value. Both ⍺ and ⍵ are in scope for ⍎.
-            ⍵⊣ns⍎(⍺⊃apl),'⋄0'												⍝ a definition keeps the previous value.
+            0::⎕DMX.EN Sig ⍺⊃line											⍝ runtime error at source line.
+            (1+v)⊃⍵(ns⍎(⍺⊃apl),(~v←⍺⊃val)/'⋄0')								⍝ new value, or ⍵ for a definition.
         }
-        ⊃step/(⌽⍳≢apl),⊂⍬													⍝ statements in source order, initially no value.
+        ⊃step/(⌽⍳≢apl),⊂⍬													⍝ statements in source order.
     }
 
     Run←Execute∘Compile	⍝ result of ATPL source ⍵. Errors carry the source line in Message.
