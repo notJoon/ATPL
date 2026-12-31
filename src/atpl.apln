@@ -124,16 +124,18 @@
         (num∧¯1↓0,num) (' '∘Join MergeRuns) tok cls line	⍝ space between vector elements.
     }
 
-    MergeNames←{            				⍝ function and variable identifiers.
-        tok cls line←⍵	        			⍝ token columns.
-        name nasin←Classes⍳'name' 'nasin'	⍝ identifier classes.
-        cont←(cls=name)∧¯1↓0,cls∊name nasin	⍝ names following a name or nasin.
-        cont←cont∧line=¯1↓0,line    		⍝ continuations on the same line.
-        var←⍸(cls=name)∧~cont		    	⍝ first word of each variable name.
-        fn←⍸(cls=nasin)∧1↓cont,0	    	⍝ nasin with a following name.
-        tok[var]←'V_'∘,¨tok[var]	    	⍝ variable prefix.
-        tok[fn]←⊂,'F'			        	⍝ function prefix before the separator.
-        cont ('_'∘Join MergeRuns) tok cls line	⍝ identifier words separated by underscores.
+    MergeNames←{									⍝ function and variable identifiers.
+        tok cls line←⍵								⍝ token columns.
+        name nasin←Classes⍳'name' 'nasin'			⍝ identifier classes.
+        cap←(cls=name)∧(⊃¨tok)∊⎕A					⍝ proper names.
+        low←(cls=name)∧~cap							⍝ common names.
+        cont←(cap∧¯1↓0,cls∊name nasin)∨low∧¯1↓0,low	⍝ words continuing an identifier.
+        cont←cont∧line=¯1↓0,line					⍝ continuations on the same line.
+        var←⍸(cls=name)∧~cont						⍝ first word of each variable name.
+        fn←⍸(cls=nasin)∧1↓cont,0					⍝ nasin with a following name.
+        tok[var]←'V_'∘,¨tok[var]					⍝ variable prefix.
+        tok[fn]←⊂,'F'								⍝ function prefix before the separator.
+        cont ('_'∘Join MergeRuns) tok cls line		⍝ identifier words separated by underscores.
     }
 
     Merge←{			                    		⍝ merged tokens, classes and source lines.
@@ -230,10 +232,12 @@
 
         ⍝ classes used by the checks.
         fn mod li e la o←Classes⍳'function' 'modifier' 'li' 'e' 'la' 'o'
-        prep ona nasin dot unknown←Classes⍳'prep' 'ona' 'nasin' 'dot' 'unknown'
+        prep ona nasin dot unknown name←Classes⍳'prep' 'ona' 'nasin' 'dot' 'unknown' 'name'
 
         i←⍸cls=nasin							        	⍝ possible user function names.
         cls[(~'F_'∘≡¨2↑¨tok[i])/i]←unknown					⍝ nasin without an identifier is invalid.
+        i←⍸cls=name											⍝ variable names.
+        cls[(⎕A∊⍨3⊃¨tok[i])/i]←unknown						⍝ a variable cannot start with a proper name.
         step←{								            	⍝ state after token ⍺ from state ⍵.
             q←T[⍵;cls[⍺]]							        ⍝ transition for this token.
             q=Error:2 CheckError line[⍺]					⍝ first invalid transition.
@@ -279,10 +283,10 @@
         ⍵													⍝ original Merge result.
     }
 
-    Class←{⊃Classes⍳⊂⍵}	⍝ index of class name ⍵.
+    Class←{⊃Classes⍳⊂⍵} 	⍝ index of class name ⍵.
 
-    Parens←{		⍝ parenthesized expression.
-        '(',⍵,')'	⍝ one pair of parentheses.
+    Parens←{		        ⍝ parenthesized expression.
+        '(',⍵,')'	        ⍝ one pair of parentheses.
     }
 
     Head←{											⍝ verb with optional modifier ⍵, dyadic when ⍺.

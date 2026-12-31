@@ -2,7 +2,7 @@
 LF←⎕UCS 10
 Print←{⍞←⍵,LF}				⍝ stderr: ⎕← ends lines with CR.
 Crash←{_←Print ⎕DMX.(EM,': ',Message) ⋄ ⎕OFF 2}
-⎕TRAP←0 'E' 'Crash⍬'			⍝ runner crash exits 2.
+⎕TRAP←0 'E' '#.Crash⍬'			⍝ runner crash exits 2.
 ⎕FIX'file://src/atpl.apln'		⍝ run from repo root.
 
 ⍝ UCSUR words from U+F1900 (kreativekorp.com/ucsur), kept apart from src as the oracle.
@@ -198,6 +198,11 @@ merges,←'nanpa Ewi li 1'('proper name joins'Merged)('V_nanpa_Ewi' 'li' '1')('n
 merges,←'nasin Meso 2 4 9'('nasin names a function'Merged)('F_Meso' '2 4 9')('nasin' 'number')
 merges,←'nasin Meso li ni : o'('nasin definition'Merged)('F_Meso' 'li' 'ni' ':' 'o')('nasin' 'li' 'ni' 'colon' 'o')
 merges,←'nasin li'('bare nasin stays'Merged)('nasin' 'li')('nasin' 'li')
+merges,←'kili Loje nanpa'('lower case after capital starts a name'Merged)('V_kili_Loje' 'V_nanpa')('name' 'name')
+merges,←'nasin Tu nanpa'('nasin takes only capitals'Merged)('F_Tu' 'V_nanpa')('nasin' 'name')
+merges,←'nasin nanpa 3'('nasin with lower case stays bare'Merged)('nasin' 'V_nanpa' '3')('nasin' 'name' 'number')
+merges,←'nanpa Ewi Oto'('capitals chain'Merged)(,⊂'V_nanpa_Ewi_Oto')(,⊂'name')
+merges,←'Meso li 3'('capital without head is still merged'Merged)('V_Meso' 'li' '3')('name' 'li' 'number')
 merges,←'1 . 2'('dot separates numbers'Merged)('1' '.' '2')('number' 'dot' 'number')
 merges,←'o foo e 3'('unknown kept'Merged)('o' 'foo' 'e' '3')('o' 'unknown' 'e' 'number')
 merges,←('nanpa li 3',LF,'4')('numbers stop at line end'Merged)('V_nanpa' 'li' '3' '4')('name' 'li' 'number' 'number')
@@ -212,7 +217,12 @@ Maximal←{				⍝ 1 if case ⍵ merges with no mergeable neighbours left.
         k←atpl.Classes[c]
         same←(1↓l)=¯1↓l
         both←{(1↓k∊⊂⍵)∧¯1↓k∊⊂⍵}
-        (1=≢∪≢¨t c l)(+/same∧(both'number')∨both'name')
+        words←{1↓'_'(≠⊆⊢)⍵}¨t
+        name←k∊⊂'name'
+        cap←name∧{⎕A∊⍨⊃⊃⍵}¨words
+        low←name∧~{⎕A∊⍨⊃⊃⌽⍵}¨words
+        joins←((1↓cap)∧¯1↓k∊'name' 'nasin')∨(1↓name∧~cap)∧¯1↓low
+        (1=≢∪≢¨t c l)(+/same∧(both'number')∨joins)
     }
     (pairs Try n)(('merge/maximal/',⍵⊃names)Expect)'value'(1 0)
 }
@@ -247,6 +257,11 @@ checks,←'o sin kama e 1 kepeken 2'('kama with preposition'Fails)'syntax' 1
 checks,←'o sama ala e 1'('negated pair needs preposition'Fails)'syntax' 1
 checks,←'nasin li 3'('bare nasin'Fails)'syntax' 1
 checks,←'mute nasin Meso'('function reference outside pali'Fails)'syntax' 1
+checks,←'kili Loje nanpa'('name after name'Fails)'syntax' 1
+checks,←'nasin nanpa 3'('nasin without a proper name'Fails)'syntax' 1
+checks,←'Meso li 3'('variable starting with a capital'Fails)'syntax' 1
+checks,←'nanpa li Meso'('capital as operand'Fails)'syntax' 1
+checks,←'nasin Tu nanpa'('nasin applied to a name'Passes)⍬
 checks,←'pali ale 1 2'('pali is not a phrase head'Fails)'syntax' 1
 checks,←'o pali ale e 1 kepeken nasin Tu'('pali takes no modifier'Fails)'syntax' 1
 checks,←'o pali e 1 kepeken 3'('pali needs a function name'Fails)'syntax' 1
@@ -334,6 +349,8 @@ Ran←{					⍝ 1 if code ⍺ runs to value ⍵.
 
 execs←⍬
 execs,←''('empty program'Ran)⍬
+execs,←('nasin Tu li sin ale ona',LF,'nanpa li 1 2 3',LF,'nasin Tu nanpa')('nasin applied to a name'Ran)6
+execs,←(Sitelen'nasin Tu li sin ale ona',LF,'kili Loje li 4',LF,'nasin Tu kili Loje')('cartouche names follow the capital rule'Ran)4
 execs,←'nasin Tu li sin ale ona'('definition only'Ran)⍬
 execs,←('nanpa li 2',LF,'nasin Tu li sin ale ona')('definition keeps last value'Ran)2
 execs,←({_←atpl.Run'nanpa li 3' ⋄ atpl.Run ⍵}Try'nanpa')('run/fresh namespace each run'Expect)(⊂'error'),'name' 1
