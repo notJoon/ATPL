@@ -1,0 +1,14 @@
+#!/usr/bin/env dyalogscript.bash
+⍝ APL equivalent of the mani example (account transactions), one line per ATPL sentence.
+Show←{⍞←∊(↓⍕⍵),¨⎕UCS 10}	⍝ prints rows on stderr. ⎕← ends lines with CR.
+
+mani←120 80 ¯30 200 ¯50		⍝ mani li 120 80 -30 200 -50
+Show +/mani					⍝ sin ale mani
+Show ni←mani>0				⍝ o sewi e mani kepeken ala
+Show ni←ni/mani				⍝ o alasa e mani kepeken ni
+Show +\mani					⍝ sin kama mani
+Meso←{(+/⍵)÷≢⍵}				⍝ nasin Meso li ni: o kipisi e sin ale ona kepeken mute ona
+Show Meso mani				⍝ nasin Meso mani
+nanpa←2 3⍴mani,0			⍝ nanpa li ni: o sijelo e mani en 0 tawa 2 3
+Show nanpa					⍝ nanpa
+Show +⌿nanpa				⍝ sin ale anpa nanpa
