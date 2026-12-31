@@ -12,3 +12,8 @@ run = "./test.apls"
 [tasks.svg]
 description = "Render glyph lines to SVG: mise run svg OUT.svg LINE..."
 run = "uv run tools/svg.py ~/Library/Fonts/FairfaxPona.ttf"
+
+[tasks.repl]
+description = "Interactive ATPL session"
+run = "python3 tools/repl.py"
+raw = true
