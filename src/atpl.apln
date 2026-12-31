@@ -103,18 +103,22 @@
         tok cls line←⍵
         number←⊃Classes⍳⊂'number'
         zero←⍸tok∊⊂'ala'					⍝ unpaired ala.
+
         tok[zero]←⊂,'0'						⍝ literal zero.
         cls[zero]←number					⍝ zero is a number.
         words←'wan' 'tu' 'luka'				⍝ additive numerals.
         numeral←tok∊words					⍝ tokens in a numeral sum.
+
         sum←{   							⍝ decimal text of a numeral run.
             ~(1↑⍵)∊words:⊃⍵					⍝ other tokens keep their text.
             ⍕+/1 2 5[words⍳⍵]				⍝ sum of the numeral values.
         }
+
         adj←numeral∧¯1↓0,numeral				            ⍝ adjacent numeral words.
         tok cls line←adj (sum MergeRuns) tok cls line		⍝ one integer per numeral run.
         num←cls=number						                ⍝ tokens in a numeric vector.
         i←⍸num							                    ⍝ positions of numeric literals.
+
         tok[i]←('-'⎕R'¯')¨tok[i]				            ⍝ APL sign with original digits.
         (num∧¯1↓0,num) (' '∘Join MergeRuns) tok cls line	⍝ space between vector elements.
     }
@@ -133,6 +137,113 @@
 
     Merge←{			                    		⍝ merged tokens, classes and source lines.
         MergeNames MergeNumbers MergePairs ⍵	⍝ pairs bind before numbers and names.
+    }
+
+    Verbs←Functions,,∘' ala'¨'sama' 'sewi' 'anpa' 'insa'         		        ⍝ builtin functions with negated pairs.
+    Ambivalent←'weka' 'mute' 'kipisi' 'suli' 'lili' 'alasa' 'sijelo'	        ⍝ functions with both forms.
+    UnaryOnly←'linja' 'pona' 'monsi' 'esun'             				        ⍝ functions without a dyadic form.
+    Forms←(Verbs∊Ambivalent,UnaryOnly),[1.5]~Verbs∊UnaryOnly    		        ⍝ monadic and dyadic form of each verb.
+
+    Grammar←{									                                ⍝ transition matrix and its distinguished states.
+        num name fn mod li e la o pi en prep ona ni nasin dot colon unknown←⍵	⍝ columns in Classes order.
+        err start subject named rhs rhsNi body cmd verb needE←⍳10	        	⍝ sentence and command states.
+        phrase head tail user operand done←↓10+6 3⍴⍳18				            ⍝ phrase states before la, at the end, and after e.
+
+        T←(⊃⌽done)(≢⍵)⍴err							                            ⍝ missing transitions enter the error state.
+        args←num name ona ni						                        	⍝ operand classes.
+
+        T[operand;args]←done∘.⊣args					                           	⍝ an operand completes the list.
+        T[done;en]←operand						                               	⍝ en requires another operand.
+        T[tail;]←T[operand;]						                        	⍝ a head can take operands directly.
+        T[tail;pi]←phrase						                            	⍝ pi starts a phrase in the same context.
+        T[head;]←T[tail;]						                            	⍝ a builtin head can take its tail.
+        T[head;mod]←tail					                            		⍝ one modifier may precede the tail.
+        T[user;]←T[tail;]						                            	⍝ a user function takes a tail or stands alone.
+
+        T[(1⊃done)(1⊃user);la]←body					                        	⍝ an initial phrase can introduce a body.
+        T[(3⊃done)(3⊃user);e]←3⊃phrase					                    	⍝ another command object.
+        T[(3⊃done)(3⊃user);prep]←2⊃phrase				                    	⍝ final prepositional phrase.
+
+        T[phrase;]←T[operand;]							                        ⍝ a phrase may start with an operand.
+        T[phrase;fn]←head						                            	⍝ builtin function heads.
+        T[phrase;nasin]←user						                        	⍝ user function heads.
+
+        T[start;]←T[1⊃phrase;]							                        ⍝ initial phrase.
+        T[start;name nasin]←subject named				                    	⍝ possible assignment targets.
+
+        T[subject;]←T[1⊃done;]							                        ⍝ an initial variable is also an operand.
+        T[named;]←T[1⊃user;]						                        	⍝ an initial function name is also a head.
+
+        T[subject named;li]←rhs						                        	⍝ assignment or definition.
+        T[rhs;]←T[2⊃phrase;]					                        		⍝ ordinary right side.
+
+        T[rhs;ni]←rhsNi							                            	⍝ ni immediately after li.
+        T[rhsNi;]←T[2⊃done;]					                        		⍝ ni can be an ordinary operand.
+
+        T[rhsNi;colon]←body					                            		⍝ a colon introduces a body.
+        T[body;]←T[2⊃phrase;]					                           		⍝ a body may be a final phrase.
+        T[start body;o]←cmd						                            	⍝ a command starts with o.
+        T[cmd;fn]←verb							                            	⍝ a command requires a builtin function.
+
+        T[verb;mod]←needE						                            	⍝ optional command modifier.
+        T[verb needE;e]←3⊃phrase					                        	⍝ first command object.
+
+        T (subject named rhsNi,user,done) start err				                ⍝ table, accepting states
+                                                                                ⍝ initial state and error state.
+    }
+
+    (T Accept Start Error)←Grammar ⍳≢Classes
+
+    CheckError←{
+        ⎕SIGNAL⊂('EN' ⍺)('Message'(⍕⍵))
+    }
+
+    CheckSentence←{							       	⍝ grammar, function forms and ona scope of one sentence.
+        tok cls line←⍵								⍝ merged token columns.
+
+        ⍝ classes used by the checks.
+        fn mod li e la o←Classes⍳'function' 'modifier' 'li' 'e' 'la' 'o'
+        prep ona nasin dot unknown←Classes⍳'prep' 'ona' 'nasin' 'dot' 'unknown'
+
+        i←⍸cls=nasin							        	⍝ possible user function names.
+        cls[(~'F_'∘≡¨2↑¨tok[i])/i]←unknown					⍝ nasin without an identifier is invalid.
+        step←{								            	⍝ state after token ⍺ from state ⍵.
+            q←T[⍵;cls[⍺]]							        ⍝ transition for this token.
+            q=Error:2 CheckError line[⍺]					⍝ first invalid transition.
+            q									            ⍝ next state.
+        }
+
+        end←step/(⌽⍳≢cls),Start							    ⍝ reversed indices put the first token next to Start.
+        ~end∊Accept:2 CheckError ⊃⌽line						⍝ incomplete sentence.
+
+        prev←¯1↓dot,cls								        ⍝ preceding class at each token.
+        next←1↓cls,dot								        ⍝ following class at each token.
+
+        i←⍸cls=fn								            ⍝ builtin functions in source order.
+        modified←next[i]=mod						    	⍝ functions with modifiers.
+        withPrep←(prev[i]=o)∧prep∊cls						⍝ command function with a preposition.
+
+        ok←Forms[(Verbs⍳tok[i]),¨1+modified∨withPrep]		⍝ required unary or binary form.
+        outer←(1↓tok,⊂'')∊⊂'ale'						    ⍝ positions followed by the outer product modifier.
+        ref←(cls=nasin)∧next∊e la prep dot					⍝ function names with an empty tail.
+        pali←∨/(prev=o)∧tok∊⊂'pali'						    ⍝ pali is the command function.
+        bad←ref∧~pali∧prev=prep							    ⍝ only the whole phrase after pali's preposition may be a reference.
+        bad[i]←(~ok)∨withPrep∧modified∧~outer[i]			⍝ missing forms and invalid command modifiers.
+
+        ∨/bad:2 CheckError line[bad⍳1]						⍝ first function error.
+        scope←∨\(cls=la)∨(nasin=⊃cls)∧cls=li				⍝ la or a function definition binds ona.
+        free←(cls=ona)∧~scope							    ⍝ unbound occurrences of ona.
+        ∨/free:6 CheckError line[free⍳1]					⍝ first unbound ona.
+        1									                ⍝ valid sentence.
+    }
+
+    Check←{							                        ⍝ merged columns ⍵ if every sentence is valid.
+        tok cls line←⍵						                ⍝ merged token columns.
+        groups←(line×cls≠⊃Classes⍳⊂'dot')⊆⍳≢cls			    ⍝ nonempty sentences between dots and line ends.
+
+        0=≢groups:⍵						                    ⍝ no sentences, nothing to check.
+        _←{CheckSentence (tok[⍵])(cls[⍵])(line[⍵])}¨groups	⍝ sentences in source order.
+        ⍵							                        ⍝ original Merge result.
     }
 
     Run←{⎕SIGNAL 16}    ⍝ result of code ⍵. Errors: ⎕SIGNAL⊂('EN' n)('Message'(⍕line)),

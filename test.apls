@@ -212,7 +212,60 @@ Maximal←{				⍝ 1 if case ⍵ merges with no mergeable neighbours left.
 }
 maximal←Maximal¨⍳≢cases
 
+Front←{atpl.Merge atpl.Tokenize atpl.Normalize ⍵}	⍝ stages before the check.
+
+Passes←{				⍝ 1 if code ⍺ passes the check unchanged.
+    ({atpl.Check Front ⍵}Try ⍺)(('check/',⍺⍺)Expect)'value'(Front ⍺)
+}
+
+Fails←{					⍝ 1 if code ⍺ fails the check with kind and line ⍵.
+    ({atpl.Check Front ⍵}Try ⍺)(('check/',⍺⍺)Expect)(⊂'error'),⍵
+}
+
+checks←⍬
+checks,←'o sin ale e 1 2'('reduce command'Passes)⍬
+checks,←'o sin kama e 1 2'('scan command'Passes)⍬
+checks,←'sin kama 1 2'('scan phrase'Passes)⍬
+checks,←'mute pi 3'('pi before operand'Passes)⍬
+checks,←'nanpa li 1 en 2'('en in assignment'Passes)⍬
+checks,←'nasin Tu li sin ale ona'('ona in nasin'Passes)⍬
+checks,←'1 2 la sin ale ona'('la with phrase'Passes)⍬
+checks,←'o pali e 1 kepeken nasin Meso'('function reference in pali'Passes)⍬
+checks,←('nanpa li 1',LF,LF,'nanpa')('blank line'Passes)⍬
+checks,←'nanpa li 1. nanpa.'('trailing dot'Passes)⍬
+checks,←''('empty program'Passes)⍬
+checks,←('# toki',LF,'. .')('comments and dots only'Passes)⍬
+checks,←'sin 3'('sin has no monadic form'Fails)'syntax' 1
+checks,←'o linja e 3 kepeken 2'('linja has no dyadic form'Fails)'syntax' 1
+checks,←'o sin kama e 1 kepeken 2'('kama with preposition'Fails)'syntax' 1
+checks,←'o sama ala e 1'('negated pair needs preposition'Fails)'syntax' 1
+checks,←'nasin li 3'('bare nasin'Fails)'syntax' 1
+checks,←'mute nasin Meso'('function reference outside pali'Fails)'syntax' 1
+checks,←'li 3'('li without subject'Fails)'syntax' 1
+checks,←'ona li 3'('ona as subject'Fails)'syntax' 1
+checks,←'o sin e 1 kepeken 2 kepeken 3'('two prepositions'Fails)'syntax' 1
+checks,←'nanpa li ni :'('empty colon body'Fails)'syntax' 1
+checks,←'o sin e 1 :'('stray colon'Fails)'syntax' 1
+checks,←'nanpa la'('empty la body'Fails)'syntax' 1
+checks,←'1 en'('dangling en'Fails)'syntax' 1
+checks,←'o e 1'('o without function'Fails)'syntax' 1
+checks,←('nanpa li 1',LF,'o sin')('error on second line'Fails)'syntax' 2
+checks,←('nanpa li 1',LF,'nanpa li 2 foo')('unknown on second line'Fails)'syntax' 2
+checks,←'nanpa li 1. o sin'('error after dot keeps line'Fails)'syntax' 1
+checks,←('nasin Tu li sin ale ona',LF,'ona')('ona ends with nasin line'Fails)'name' 2
+checks,←'1 la o sin e ona kepeken 1. ona'('ona ends at dot'Fails)'name' 1
+checks,←('o sin',LF,'ona')('first error wins'Fails)'syntax' 1
+
+scope←'error/ona without la' 'error/ona ends with la sentence'
+Checked←{				⍝ 1 if case ⍵ checks as its expectation says.
+    e←⍵.expected
+    bad←(Syntax ⍵)∨(⊂⍵.name)∊scope,'sitelen/'∘,¨scope
+    bad:⍵.code(('case/',⍵.name)Fails)e.error e.line
+    ⍵.code(('case/',⍵.name)Passes)⍬
+}
+checked←Checked¨cases,Variant¨latin
+
 runs←Check¨cases,Variant¨latin		⍝ every latin case must also pass in glyphs.
-ok←table,examples,same,classes,layout,tokens,merges,maximal,runs
+ok←table,examples,same,classes,layout,tokens,merges,maximal,checks,checked,runs
 Print(⍕+/ok),'/',(⍕≢ok),' passed'
 ⎕OFF(~∧/ok)				⍝ exit 1 on failure. ⎕OFF ~x exits 0.
