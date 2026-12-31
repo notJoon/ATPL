@@ -167,7 +167,52 @@ Tokens←{				⍝ 1 if case ⍵ tokenizes to its words, and known words if valid
 }
 tokens←Tokens¨⍳≢cases
 
+Mg←{atpl.Merge atpl.Tokenize ⍵}
+
+Merged←{				⍝ 1 if normal form ⍺ merges to tokens and classes ⍵.
+    ({t c l←Mg ⍵ ⋄ t,[0.5],¨atpl.Classes[c]}Try ⍺)(('merge/',⍺⍺)Expect)'value'(↑,¨¨⍵)
+}
+
+merges←⍬
+merges,←'luka luka tu wan'('numerals add up'Merged)(,⊂'13')(,⊂'number')
+merges,←'luka tu 3 1'('numerals join a vector'Merged)(,⊂'7 3 1')(,⊂'number')
+merges,←'3 1 4'('digits make one vector'Merged)(,⊂'3 1 4')(,⊂'number')
+merges,←'-2 5'('negative uses high minus'Merged)(,⊂'¯2 5')(,⊂'number')
+merges,←'0.5 1.25'('decimals kept'Merged)(,⊂'0.5 1.25')(,⊂'number')
+merges,←'1 2 en 9'('en stays a token'Merged)('1 2' 'en' '9')('number' 'en' 'number')
+merges,←'ala'('ala alone is zero'Merged)(,⊂,'0')(,⊂'number')
+merges,←'luka ala'('ala is a digit not a numeral'Merged)(,⊂'5 0')(,⊂'number')
+merges,←'o sama e ni kepeken ala'('ala after preposition is zero'Merged)('o' 'sama' 'e' 'ni' 'kepeken' '0')('o' 'function' 'e' 'ni' 'prep' 'number')
+merges,←'o sama ala e 1 kepeken 2'('sama ala'Merged)('o' 'sama ala' 'e' '1' 'kepeken' '2')('o' 'function' 'e' 'number' 'prep' 'number')
+merges,←'sewi ala anpa ala insa ala'('negated pairs'Merged)('sewi ala' 'anpa ala' 'insa ala')('function' 'function' 'function')
+merges,←'mute ala'('only listed pairs negate'Merged)('mute' '0')('function' 'number')
+merges,←'sin ale anpa nanpa'('ale anpa'Merged)('sin' 'ale anpa' 'V_nanpa')('function' 'modifier' 'name')
+merges,←'kili loje li 3'('names join'Merged)('V_kili_loje' 'li' '3')('name' 'li' 'number')
+merges,←'nanpa Ewi li 1'('proper name joins'Merged)('V_nanpa_Ewi' 'li' '1')('name' 'li' 'number')
+merges,←'nasin Meso 2 4 9'('nasin names a function'Merged)('F_Meso' '2 4 9')('nasin' 'number')
+merges,←'nasin Meso li ni : o'('nasin definition'Merged)('F_Meso' 'li' 'ni' ':' 'o')('nasin' 'li' 'ni' 'colon' 'o')
+merges,←'nasin li'('bare nasin stays'Merged)('nasin' 'li')('nasin' 'li')
+merges,←'1 . 2'('dot separates numbers'Merged)('1' '.' '2')('number' 'dot' 'number')
+merges,←'o foo e 3'('unknown kept'Merged)('o' 'foo' 'e' '3')('o' 'unknown' 'e' 'number')
+merges,←('nanpa li 3',LF,'4')('numbers stop at line end'Merged)('V_nanpa' 'li' '3' '4')('name' 'li' 'number' 'number')
+merges,←('kili',LF,'loje')('names stop at line end'Merged)('V_kili' 'V_loje')('name' 'name')
+merges,←({3⊃Mg ⍵}Try'kili loje li',LF,LF,'luka tu')('merge/line of first token'Expect)'value'(1 1 3)
+merges,←({≢¨Mg ⍵}Try'')('merge/empty'Expect)'value'(0 0 0)
+
+Maximal←{				⍝ 1 if case ⍵ merges with no mergeable neighbours left.
+    n←2⊃⍵⊃want
+    pairs←{
+        t c l←Mg ⍵
+        k←atpl.Classes[c]
+        same←(1↓l)=¯1↓l
+        both←{(1↓k∊⊂⍵)∧¯1↓k∊⊂⍵}
+        (1=≢∪≢¨t c l)(+/same∧(both'number')∨both'name')
+    }
+    (pairs Try n)(('merge/maximal/',⍵⊃names)Expect)'value'(1 0)
+}
+maximal←Maximal¨⍳≢cases
+
 runs←Check¨cases,Variant¨latin		⍝ every latin case must also pass in glyphs.
-ok←table,examples,same,classes,layout,tokens,runs
+ok←table,examples,same,classes,layout,tokens,merges,maximal,runs
 Print(⍕+/ok),'/',(⍕≢ok),' passed'
 ⎕OFF(~∧/ok)				⍝ exit 1 on failure. ⎕OFF ~x exits 0.

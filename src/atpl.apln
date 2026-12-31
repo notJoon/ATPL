@@ -55,9 +55,9 @@
     WordClass[⍸Words∊Functions]←Classes⍳⊂'function'		        ⍝ words with APL fragments.
     WordClass[⍸Words∊'kepeken' 'lon' 'tawa']←Classes⍳⊂'prep'	⍝ prepositions.
 
-    LiteralClass←{					        ⍝ class of token ⍵ outside Words.
-        ⍵≡,'.':Classes⍳⊂'dot'				⍝ sentence end.
-        ⍵≡,':':Classes⍳⊂'colon'				⍝ colon.
+    LiteralClass←{				⍝ class of token ⍵ outside Words.
+        ⍵≡,'.':Classes⍳⊂'dot'	⍝ sentence end.
+        ⍵≡,':':Classes⍳⊂'colon'	⍝ colon.
 
         ≢'\A-?\d+(\.\d+)?\z'⎕S 0⊢⍵:Classes⍳⊂'number'	⍝ integer or decimal.
         ≢'\A[A-Z][a-z]*\z'⎕S 0⊢⍵:Classes⍳⊂'name'	    ⍝ proper name.
@@ -76,6 +76,63 @@
         other←⍸cls=0				        ⍝ positions of tokens outside Words.
         cls[other]←LiteralClass¨tok[other]	⍝ classes of the remaining tokens.
         tok cls line				        ⍝ one class and line number per token.
+    }
+
+    Join←{  	    ⍝ token strings ⍵ separated by ⍺.
+        1↓∊⍺,¨⍵		⍝ one separator between tokens.
+    }
+
+    MergeRuns←{     			    	⍝ text from ⍺⍺ for runs with continuations ⍺.
+        tok cls line←⍵  		    	⍝ token columns.
+        start←~⍺∧line=¯1↓0,line 		⍝ run starts include every change of line.
+        text←⍺⍺¨start⊂tok       		⍝ one string per run.
+        text (start/cls) (start/line)	⍝ class and line of each first token.
+    }
+
+    MergePairs←{				        	        ⍝ negated functions and the ale anpa modifier.
+        tok cls line←⍵				            	⍝ token columns.
+        prev←¯1↓0,tok∊'sama' 'sewi' 'anpa' 'insa'	⍝ functions that take ala.
+        neg←prev∧tok∊⊂'ala'				            ⍝ ala after one of those functions.
+        pairs←neg (' '∘Join MergeRuns) ⍵		    ⍝ negated functions keep their words.
+        tok cls line←pairs				            ⍝ tokens after negation.
+        down←(tok∊⊂'anpa')∧¯1↓0,tok∊⊂'ale'		    ⍝ anpa after ale.
+        down (' '∘Join MergeRuns) pairs			    ⍝ ale anpa keeps the class of ale.
+    }
+
+    MergeNumbers←{			    			⍝ numeral sums and numeric vectors.
+        tok cls line←⍵
+        number←⊃Classes⍳⊂'number'
+        zero←⍸tok∊⊂'ala'					⍝ unpaired ala.
+        tok[zero]←⊂,'0'						⍝ literal zero.
+        cls[zero]←number					⍝ zero is a number.
+        words←'wan' 'tu' 'luka'				⍝ additive numerals.
+        numeral←tok∊words					⍝ tokens in a numeral sum.
+        sum←{   							⍝ decimal text of a numeral run.
+            ~(1↑⍵)∊words:⊃⍵					⍝ other tokens keep their text.
+            ⍕+/1 2 5[words⍳⍵]				⍝ sum of the numeral values.
+        }
+        adj←numeral∧¯1↓0,numeral				            ⍝ adjacent numeral words.
+        tok cls line←adj (sum MergeRuns) tok cls line		⍝ one integer per numeral run.
+        num←cls=number						                ⍝ tokens in a numeric vector.
+        i←⍸num							                    ⍝ positions of numeric literals.
+        tok[i]←('-'⎕R'¯')¨tok[i]				            ⍝ APL sign with original digits.
+        (num∧¯1↓0,num) (' '∘Join MergeRuns) tok cls line	⍝ space between vector elements.
+    }
+
+    MergeNames←{            				⍝ function and variable identifiers.
+        tok cls line←⍵	        			⍝ token columns.
+        name nasin←Classes⍳'name' 'nasin'	⍝ identifier classes.
+        cont←(cls=name)∧¯1↓0,cls∊name nasin	⍝ names following a name or nasin.
+        cont←cont∧line=¯1↓0,line    		⍝ continuations on the same line.
+        var←⍸(cls=name)∧~cont		    	⍝ first word of each variable name.
+        fn←⍸(cls=nasin)∧1↓cont,0	    	⍝ nasin with a following name.
+        tok[var]←'V_'∘,¨tok[var]	    	⍝ variable prefix.
+        tok[fn]←⊂,'F'			        	⍝ function prefix before the separator.
+        cont ('_'∘Join MergeRuns) tok cls line	⍝ identifier words separated by underscores.
+    }
+
+    Merge←{			                    		⍝ merged tokens, classes and source lines.
+        MergeNames MergeNumbers MergePairs ⍵	⍝ pairs bind before numbers and names.
     }
 
     Run←{⎕SIGNAL 16}    ⍝ result of code ⍵. Errors: ⎕SIGNAL⊂('EN' n)('Message'(⍕line)),
